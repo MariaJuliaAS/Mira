@@ -29,6 +29,11 @@
     --color-ink: var(--ink);
     --color-ink-muted: var(--ink-muted);
     --color-ink-subtle: var(--ink-subtle);
+    --color-success: var(--success);
+    --color-success-bg: var(--success-bg);
+    --color-success-text: var(--success-text);
+    --color-danger: var(--danger);
+    --color-danger-bg: var(--danger-bg);
 
     /* Shadows */
     --shadow-card: 0 8px 16px #24211A24;
