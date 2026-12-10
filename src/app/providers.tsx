@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
+import { AuthProvider } from '@/features/auth/context/AuthContext'
 
-// Providers globais (QueryClient, AuthProvider etc.) entrarão aqui.
 export function Providers({ children }: { children: ReactNode }) {
-  return <>{children}</>
+  return <AuthProvider>{children}</AuthProvider>
 }
