@@ -1,5 +1,8 @@
 import { supabase } from '@/lib/supabase'
+import type { Tables } from '@/types/database'
 import { getAuthErrorMessage } from './errors'
+
+export type Profile = Tables<'profiles'>
 
 export interface SignUpInput {
   fullName: string
@@ -29,6 +32,31 @@ export async function signUp({ fullName, email, password }: SignUpInput) {
 
   if (error) {
     throw new Error(getAuthErrorMessage(error))
+  }
+
+  if (data.session) {
+    await supabase.auth.signOut()
+  }
+
+  return data
+}
+
+export async function signOut() {
+  const { error } = await supabase.auth.signOut()
+  if (error) {
+    throw new Error(getAuthErrorMessage(error))
+  }
+}
+
+export async function getProfile(userId: string): Promise<Profile | null> {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('id, full_name, avatar_path, timezone, onboarding_completed_at, created_at, updated_at')
+    .eq('id', userId)
+    .maybeSingle()
+
+  if (error) {
+    throw error
   }
 
   return data

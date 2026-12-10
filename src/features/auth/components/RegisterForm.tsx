@@ -49,7 +49,7 @@ export function RegisterForm() {
         email: values.email,
         password: values.password,
       })
-      navigate('/onboarding', { replace: true })
+      navigate('/login', { replace: true, state: { accountCreated: true } })
     } catch (error) {
       setFormError(
         error instanceof Error
