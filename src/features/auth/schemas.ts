@@ -20,7 +20,11 @@ export const PASSWORD_RULES = [
 
 export const registerSchema = z
   .object({
-    fullName: z.string().trim().min(2, 'Informe seu nome completo.'),
+    fullName: z
+      .string()
+      .trim()
+      .min(2, 'Informe seu nome completo.')
+      .max(120, 'O nome pode ter no máximo 120 caracteres.'),
     email: z
       .string()
       .trim()

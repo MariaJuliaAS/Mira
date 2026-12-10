@@ -1,11 +1,13 @@
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AlertCircle } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { signUp } from '../api'
 import { registerSchema, type RegisterFormValues } from '../schemas'
 import { PasswordInput } from './PasswordInput'
 import { PasswordStrength } from './PasswordStrength'
@@ -19,6 +21,9 @@ function FieldError({ message }: { message?: string }) {
 }
 
 export function RegisterForm() {
+  const navigate = useNavigate()
+  const [formError, setFormError] = useState<string | null>(null)
+
   const {
     register,
     watch,
@@ -37,8 +42,21 @@ export function RegisterForm() {
   const passwordValue = watch('password')
 
   const onSubmit = async (values: RegisterFormValues) => {
-    // TODO: integrar com Supabase (features/auth/api.ts)
-    console.log(values)
+    setFormError(null)
+    try {
+      await signUp({
+        fullName: values.fullName,
+        email: values.email,
+        password: values.password,
+      })
+      navigate('/onboarding', { replace: true })
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível criar sua conta agora. Tente novamente.',
+      )
+    }
   }
 
   return (
@@ -138,12 +156,22 @@ export function RegisterForm() {
       </div>
 
       <div className="flex flex-col gap-3.5">
+        {formError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+          >
+            <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>{formError}</span>
+          </div>
+        )}
+
         <Button
           type="submit"
           disabled={isSubmitting}
           className="h-11 w-full cursor-pointer rounded-lg bg-primary text-base font-bold text-foreground hover:bg-butter-600/80"
         >
-          Criar conta
+          {isSubmitting ? 'Criando conta...' : 'Criar conta'}
         </Button>
 
         <p className="text-sm text-muted-foreground">
