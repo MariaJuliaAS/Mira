@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Link } from 'react-router-dom'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { signIn } from '../api'
 import { loginSchema, type LoginFormValues } from '../schemas'
 import { PasswordInput } from './PasswordInput'
 
@@ -16,7 +19,19 @@ function FieldError({ message }: { message?: string }) {
   return <p className="text-[13px] text-destructive">{message}</p>
 }
 
+interface LoginLocationState {
+  accountCreated?: boolean
+}
+
 export function LoginForm() {
+  const navigate = useNavigate()
+  const location = useLocation()
+  const locationState = location.state as LoginLocationState | null
+  const [formError, setFormError] = useState<string | null>(null)
+  const [showCreatedBanner, setShowCreatedBanner] = useState(
+    Boolean(locationState?.accountCreated),
+  )
+
   const {
     register,
     control,
@@ -28,12 +43,37 @@ export function LoginForm() {
   })
 
   const onSubmit = async (values: LoginFormValues) => {
-    // TODO: integrar com Supabase (features/auth/api.ts)
-    console.log(values)
+    setFormError(null)
+    setShowCreatedBanner(false)
+
+    try {
+      await signIn({
+        email: values.email,
+        password: values.password,
+        remember: values.remember,
+      })
+      navigate('/', { replace: true })
+    } catch (error) {
+      setFormError(
+        error instanceof Error
+          ? error.message
+          : 'Não foi possível entrar agora. Tente novamente.',
+      )
+    }
   }
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="flex flex-col gap-6">
+      {showCreatedBanner && (
+        <div
+          role="status"
+          className="flex items-start gap-2.5 rounded-lg border border-foreground/15 bg-butter-100 px-3.5 py-2.5 text-sm text-foreground"
+        >
+          <CheckCircle2 aria-hidden className="mt-0.5 size-4 shrink-0" />
+          <span>Conta criada com sucesso! Faça login para continuar.</span>
+        </div>
+      )}
+
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <Label htmlFor="email" className="text-sm font-semibold text-foreground">
@@ -86,12 +126,22 @@ export function LoginForm() {
       </div>
 
       <div className="flex flex-col gap-5">
+        {formError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-lg border border-destructive/30 bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive"
+          >
+            <AlertCircle aria-hidden className="mt-0.5 size-4 shrink-0" />
+            <span>{formError}</span>
+          </div>
+        )}
+
         <Button
           type="submit"
           disabled={isSubmitting}
           className="h-12 w-full cursor-pointer rounded-lg bg-primary text-base font-bold text-foreground hover:bg-butter-600/80"
         >
-          Entrar
+          {isSubmitting ? 'Entrando...' : 'Entrar'}
         </Button>
 
         <p className="text-sm text-muted-foreground">
