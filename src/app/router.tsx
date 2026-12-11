@@ -1,9 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import {
-  HomeRedirect,
-  PrivateRoute,
-  PublicOnlyRoute,
-} from '@/features/auth/components/RouteGuards'
+import { HomeRedirect, PrivateRoute, PublicOnlyRoute } from './guards'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'

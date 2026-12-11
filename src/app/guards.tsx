@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
 import { MiraLogo } from '@/components/MiraLogo'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '@/features/auth/context/AuthContext'
 
 function AuthLoadingScreen() {
   return (
