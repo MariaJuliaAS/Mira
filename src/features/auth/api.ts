@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase'
+import { setRememberMe, supabase } from '@/lib/supabase'
 import type { Tables } from '@/types/database'
 import { getAuthErrorMessage } from './errors'
 
@@ -8,6 +8,12 @@ export interface SignUpInput {
   fullName: string
   email: string
   password: string
+}
+
+export interface SignInInput {
+  email: string
+  password: string
+  remember: boolean
 }
 
 function getBrowserTimezone(): string {
@@ -36,6 +42,21 @@ export async function signUp({ fullName, email, password }: SignUpInput) {
 
   if (data.session) {
     await supabase.auth.signOut()
+  }
+
+  return data
+}
+
+export async function signIn({ email, password, remember }: SignInInput) {
+  setRememberMe(remember)
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: email.trim(),
+    password,
+  })
+
+  if (error) {
+    throw new Error(getAuthErrorMessage(error))
   }
 
   return data
