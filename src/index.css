@@ -20,15 +20,18 @@
     --color-butter-700: var(--butter-700);
     --color-butter-800: var(--butter-800);
     --color-butter-text: var(--butter-text);
+    --color-butter-dashed: var(--butter-dashed);
     --color-cream: var(--cream);
     --color-sand-100: var(--sand-100);
     --color-sand-200: var(--sand-200);
     --color-sand-300: var(--sand-300);
     --color-line: var(--line);
     --color-line-soft: var(--line-soft);
+    --color-border-strong: var(--border-strong);
     --color-ink: var(--ink);
     --color-ink-muted: var(--ink-muted);
     --color-ink-subtle: var(--ink-subtle);
+    --color-ink-disabled: var(--ink-disabled);
     --color-success: var(--success);
     --color-success-bg: var(--success-bg);
     --color-success-text: var(--success-text);
