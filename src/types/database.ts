@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      goals: {
+        Row: {
+          archived_at: string | null
+          category: string | null
+          completed_at: string | null
+          created_at: string
+          deleted_at: string | null
+          description: string | null
+          id: string
+          status: string
+          target_date: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          archived_at?: string | null
+          category?: string | null
+          completed_at?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          id?: string
+          status?: string
+          target_date?: string | null
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          archived_at?: string | null
+          category?: string | null
+          completed_at?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          id?: string
+          status?: string
+          target_date?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "goals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_path: string | null
@@ -167,6 +221,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      soft_delete_goal: { Args: { p_goal_id: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
