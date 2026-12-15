@@ -38,9 +38,15 @@ export function GoalCard({
   const statusStyle = GOAL_STATUS_CONFIG[goal.status]
   const deadline = formatGoalDeadline(goal.target_date)
   const isArchived = goal.status === 'archived'
+  const hasDescription = Boolean(goal.description?.trim())
 
   return (
-    <article className="group flex flex-col justify-between gap-6 rounded-[24px] border border-border bg-white p-7 transition-colors hover:border-border-strong">
+    <article
+      className={cn(
+        'group flex flex-col rounded-[24px] border border-border bg-white p-7 transition-colors hover:border-border-strong',
+        hasDescription ? 'gap-5' : 'gap-4',
+      )}
+    >
       <div className="flex flex-col gap-3.5">
         <div className="flex items-center justify-between gap-3">
           {/* Meta editorial sem pílulas preenchidas */}
@@ -177,7 +183,7 @@ export function GoalCard({
           >
             {goal.title}
           </Link>
-          {goal.description && (
+          {hasDescription && (
             <p className="line-clamp-3 text-sm leading-[21px] text-ink-muted">
               {goal.description}
             </p>
