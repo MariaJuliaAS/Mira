@@ -216,7 +216,7 @@ export function GoalsPage() {
         <>
           <section
             aria-label="Lista de objetivos"
-            className="grid grid-cols-1 gap-6 xl:grid-cols-2"
+            className="grid grid-cols-1 items-start gap-6 xl:grid-cols-2"
           >
             {filteredGoals.map((goal) => (
               <GoalCard

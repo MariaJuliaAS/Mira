@@ -49,6 +49,24 @@ export function PrivateRoute() {
 }
 
 /**
+ * Permite acesso à rota /onboarding apenas enquanto o usuário ainda não concluiu o onboarding.
+ * Se onboarding_completed_at já estiver preenchido, redireciona para /dashboard.
+ */
+export function OnboardingOnlyRoute() {
+  const { profile, isLoading } = useAuth()
+
+  if (isLoading) {
+    return <AuthLoadingScreen />
+  }
+
+  if (profile?.onboarding_completed_at) {
+    return <Navigate to="/dashboard" replace />
+  }
+
+  return <Outlet />
+}
+
+/**
  * Rota inicial autenticada (/): decide entre /onboarding e /dashboard
  * conforme profiles.onboarding_completed_at.
  */

@@ -1,5 +1,10 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom'
-import { HomeRedirect, PrivateRoute, PublicOnlyRoute } from './guards'
+import {
+  HomeRedirect,
+  OnboardingOnlyRoute,
+  PrivateRoute,
+  PublicOnlyRoute,
+} from './guards'
 import { AppLayout } from './layouts/AppLayout'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
@@ -23,7 +28,10 @@ export const router = createBrowserRouter([
     element: <PrivateRoute />,
     children: [
       { path: '/', element: <HomeRedirect /> },
-      { path: '/onboarding', element: <OnboardingPage /> },
+      {
+        element: <OnboardingOnlyRoute />,
+        children: [{ path: '/onboarding', element: <OnboardingPage /> }],
+      },
       { path: '/dashboard', element: <DashboardPage /> },
       {
         element: <AppLayout />,

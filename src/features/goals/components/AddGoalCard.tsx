@@ -9,7 +9,7 @@ export function AddGoalCard({ onClick }: AddGoalCardProps) {
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-[236px] w-full cursor-pointer flex-col items-center justify-center rounded-[24px] border-[1.5px] border-dashed border-butter-dashed bg-butter-50 p-7 text-center transition-colors hover:bg-butter-100/60"
+      className="flex min-h-[188px] w-full cursor-pointer flex-col items-center justify-center rounded-[24px] border-[1.5px] border-dashed border-butter-dashed bg-butter-50 p-7 text-center transition-colors hover:bg-butter-100/60"
     >
       <span className="mb-4 flex size-12 items-center justify-center rounded-full bg-primary text-foreground">
         <Plus className="size-5 stroke-[2.2]" />
