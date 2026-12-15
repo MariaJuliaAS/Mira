@@ -198,6 +198,18 @@ export type Database = {
       }
     }
     Functions: {
+      complete_onboarding: {
+        Args: {
+          p_daily_hours?: number
+          p_goal_category?: string
+          p_goal_description?: string
+          p_goal_target_date?: string
+          p_goal_title?: string
+          p_weekly_days?: number
+          p_weekly_hours?: number
+        }
+        Returns: Json
+      }
       set_study_goals: {
         Args: {
           p_daily_hours: number
