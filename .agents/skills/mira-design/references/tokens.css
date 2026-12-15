@@ -1,0 +1,67 @@
+/* Mira — design tokens (extraídos do Paper). Fontes: Bricolage Grotesque (800) e Inter (400–800). */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  /* Amarelo-manteiga */
+  --butter-50: #FFFDF6;
+  --butter-100: #FBF3D6;
+  --butter-150: #FAF0CB;
+  --butter-200: #F6EFD3;
+  --butter-500: #F5E1A0;   /* marca / botão primário / item ativo */
+  --butter-600: #EBCB5F;   /* progresso forte / acento */
+  --butter-700: #E3B93F;   /* em andamento / categoria Aula */
+  --butter-800: #B8901F;
+  --butter-text: #8A6A12;
+  --butter-dashed: #E3CF85;
+
+  /* Neutros quentes */
+  --white: #FFFFFF;
+  --cream: #FBF9F3;        /* sidebar */
+  --sand-100: #F6F2E8;
+  --sand-200: #EFE6D2;
+  --sand-300: #E9E3D2;     /* fundo de modal/login */
+  --line: #ECE6D6;
+  --line-soft: #F0EBDD;
+  --border: #E3DCC8;
+  --border-strong: #CFC6AA;
+
+  /* Texto */
+  --ink: #24211A;
+  --ink-muted: #7B7667;
+  --ink-subtle: #9A9584;
+  --ink-disabled: #B9B2A0;
+
+  /* Semânticas */
+  --success-bg: #E6EFE0; --success: #5E8C61; --success-text: #3F6B43;
+  --danger-bg: #F9E8E1;  --danger: #8A3F2A;
+  --pending-bg: #FBF3D6; --pending: #E3B93F; --pending-text: #8A6A12;
+  --planned-bg: #F6EFD3;
+  --neutral-bg: #F6F2E8; --neutral: #B9B2A0;
+
+  /* Categorias de atividade */
+  --cat-aula: #E3B93F;     --cat-aula-bg: #FAF0CB;
+  --cat-revisao: #5E8C61;  --cat-revisao-bg: #E6EFE0;
+  --cat-pratica: #6C8199;  --cat-pratica-bg: #E6ECF2;
+  --cat-simulado: #7B6FA3;
+
+  /* Tipografia */
+  --font-display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+
+  /* Raios */
+  --radius-xs: 6px; --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px;
+  --radius-xl: 24px; --radius-modal: 28px; --radius-pill: 999px;
+
+  /* Sombras */
+  --shadow-card: 0 8px 16px #24211A24;
+  --shadow-float: 0 10px 30px #24211A1F;
+  --shadow-modal: 0 24px 60px #24211A38;
+  --ring-focus: 0 0 0 3px #24211A2E;
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --page-padding: 40px 56px 56px;
+}
+
+h1, h2, h3, .display { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; color: var(--ink); }
+body { font-family: var(--font-body); color: var(--ink); background: var(--white); }
