@@ -13,6 +13,11 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { cn } from 'cn'
+import { useGoalCourses } from '@/features/courses/hooks/useGoalCourses'
+import {
+  computeCoursePercentage,
+  COURSE_STATUS_CONFIG,
+} from '@/features/courses/utils'
 import { updateGoalStatus } from '../api'
 import { ArchiveGoalModal } from '../components/ArchiveGoalModal'
 import { CategoryIcon } from '../components/CategoryIcon'
@@ -30,6 +35,7 @@ export function GoalDetailPage() {
   const { goalId } = useParams<{ goalId: string }>()
   const navigate = useNavigate()
   const { goal, setGoal, isLoading, error, refetch } = useGoal(goalId)
+  const { courses: linkedCourses } = useGoalCourses(goalId)
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isArchiveOpen, setIsArchiveOpen] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
@@ -103,6 +109,12 @@ export function GoalDetailPage() {
 
   const statusStyle = GOAL_STATUS_CONFIG[goal.status]
   const deadline = formatGoalDeadline(goal.target_date)
+  const completedCoursesCount = linkedCourses.filter(
+    (c) => c.status === 'completed',
+  ).length
+  const inProgressCoursesCount = linkedCourses.filter(
+    (c) => c.status === 'in_progress',
+  ).length
 
   return (
     <div className="mx-auto flex w-full max-w-[1192px] flex-col gap-9 px-6 py-8 md:px-10 lg:px-14 lg:pt-10 lg:pb-14">
@@ -318,9 +330,13 @@ export function GoalDetailPage() {
           <div className="flex flex-col gap-1 lg:pl-6">
             <span className="text-xs font-medium text-ink-muted">Cursos</span>
             <span className="font-heading text-[28px] leading-8 font-extrabold tracking-[-0.03em] text-foreground">
-              0
+              {linkedCourses.length}
             </span>
-            <span className="text-xs text-ink-muted">0 concluídos · 0 em curso</span>
+            <span className="text-xs text-ink-muted">
+              {completedCoursesCount}{' '}
+              {completedCoursesCount === 1 ? 'concluído' : 'concluídos'} ·{' '}
+              {inProgressCoursesCount} em curso
+            </span>
           </div>
 
           <div className="flex flex-col gap-1 lg:pl-6">
@@ -407,17 +423,83 @@ export function GoalDetailPage() {
             <h2 className="font-heading text-[22px] leading-7 font-extrabold tracking-[-0.03em] text-foreground">
               Cursos
             </h2>
-            <span className="text-xs text-ink-muted">0 vinculados</span>
+            <span className="text-xs text-ink-muted">
+              {linkedCourses.length}{' '}
+              {linkedCourses.length === 1 ? 'vinculado' : 'vinculados'}
+            </span>
           </div>
 
-          <div className="rounded-[20px] border border-border bg-white px-5 py-8 text-center">
-            <p className="text-sm font-semibold text-foreground">
-              Nenhum curso vinculado
-            </p>
-            <p className="mt-1 text-xs leading-5 text-ink-muted">
-              Os cursos associados a este objetivo aparecerão aqui com seu progresso.
-            </p>
-          </div>
+          {linkedCourses.length === 0 ? (
+            <div className="rounded-[20px] border border-border bg-white px-5 py-8 text-center">
+              <p className="text-sm font-semibold text-foreground">
+                Nenhum curso vinculado
+              </p>
+              <p className="mt-1 text-xs leading-5 text-ink-muted">
+                Os cursos associados a este objetivo aparecerão aqui com seu progresso.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col divide-y divide-line-soft">
+              {linkedCourses.map((course) => {
+                const isCompleted = course.status === 'completed'
+                const percentage = isCompleted
+                  ? 100
+                  : computeCoursePercentage(
+                      course.completed_lessons,
+                      course.total_lessons,
+                    )
+                const progressLabel =
+                  course.total_lessons != null
+                    ? `${percentage}%`
+                    : COURSE_STATUS_CONFIG[course.status].label
+
+                const metaParts: string[] = []
+                if (course.platform) metaParts.push(course.platform)
+                if (isCompleted && course.total_lessons != null) {
+                  metaParts.push(`Concluído (${course.total_lessons} aulas)`)
+                } else if (course.total_lessons != null) {
+                  metaParts.push(
+                    `${course.completed_lessons} de ${course.total_lessons} aulas`,
+                  )
+                }
+
+                return (
+                  <Link
+                    key={course.id}
+                    to={`/cursos/${course.id}`}
+                    className="group flex flex-col gap-2 py-3.5 first:pt-1 last:pb-1"
+                  >
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="truncate text-[15px] leading-5 font-bold text-foreground transition-opacity group-hover:opacity-75">
+                        {course.title}
+                      </span>
+                      <span className="shrink-0 text-xs font-bold text-foreground">
+                        {progressLabel}
+                      </span>
+                    </div>
+
+                    {metaParts.length > 0 && (
+                      <span className="text-xs leading-4 text-ink-muted">
+                        {metaParts.join(' · ')}
+                      </span>
+                    )}
+
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-sand-100">
+                      <div
+                        style={{ width: `${percentage}%` }}
+                        className={cn(
+                          'h-full rounded-full transition-all',
+                          isCompleted || percentage >= 100
+                            ? 'bg-success'
+                            : 'bg-butter-600',
+                        )}
+                      />
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          )}
 
           <div className="rounded-[16px] bg-sand-100/75 px-4 py-3.5 text-xs leading-[18px] text-ink-muted">
             Os dados de leitura, vídeos e questões acima mostram apenas o que você registrou nas

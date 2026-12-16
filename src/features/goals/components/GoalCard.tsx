@@ -19,6 +19,7 @@ import { CategoryIcon } from './CategoryIcon'
 
 interface GoalCardProps {
   goal: Goal
+  coursesCount?: number
   isBusy?: boolean
   onEdit: (goal: Goal) => void
   onToggleArchive: (goal: Goal) => void
@@ -30,6 +31,7 @@ const iconBtnClass =
 
 export function GoalCard({
   goal,
+  coursesCount = 0,
   isBusy = false,
   onEdit,
   onToggleArchive,
@@ -217,7 +219,7 @@ export function GoalCard({
 
           <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
             <Bookmark className="size-3.5 shrink-0 stroke-[1.9] text-ink-muted" />
-            0 cursos
+            {coursesCount === 1 ? '1 curso' : `${coursesCount} cursos`}
           </span>
 
           <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
