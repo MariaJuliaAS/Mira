@@ -8,6 +8,9 @@ import {
 import { AppLayout } from './layouts/AppLayout'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { CourseDetailPage } from '@/features/courses/pages/CourseDetailPage'
+import { CourseFormPage } from '@/features/courses/pages/CourseFormPage'
+import { CoursesPage } from '@/features/courses/pages/CoursesPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { GoalDetailPage } from '@/features/goals/pages/GoalDetailPage'
 import { GoalsPage } from '@/features/goals/pages/GoalsPage'
@@ -38,6 +41,10 @@ export const router = createBrowserRouter([
         children: [
           { path: '/objetivos', element: <GoalsPage /> },
           { path: '/objetivos/:goalId', element: <GoalDetailPage /> },
+          { path: '/cursos', element: <CoursesPage /> },
+          { path: '/cursos/novo', element: <CourseFormPage /> },
+          { path: '/cursos/:courseId', element: <CourseDetailPage /> },
+          { path: '/cursos/:courseId/editar', element: <CourseFormPage /> },
         ],
       },
     ],

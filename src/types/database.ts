@@ -14,6 +14,97 @@ export type Database = {
   }
   public: {
     Tables: {
+      courses: {
+        Row: {
+          access_url: string | null
+          completed_at: string | null
+          completed_lessons: number
+          cover_color: string
+          cover_icon: string
+          cover_path: string | null
+          created_at: string
+          deleted_at: string | null
+          description: string | null
+          expected_end_date: string | null
+          goal_id: string | null
+          id: string
+          platform: string | null
+          position: number
+          start_date: string | null
+          started_at: string | null
+          status: string
+          title: string
+          total_hours: number | null
+          total_lessons: number | null
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_url?: string | null
+          completed_at?: string | null
+          completed_lessons?: number
+          cover_color?: string
+          cover_icon?: string
+          cover_path?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          expected_end_date?: string | null
+          goal_id?: string | null
+          id?: string
+          platform?: string | null
+          position?: number
+          start_date?: string | null
+          started_at?: string | null
+          status?: string
+          title: string
+          total_hours?: number | null
+          total_lessons?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          access_url?: string | null
+          completed_at?: string | null
+          completed_lessons?: number
+          cover_color?: string
+          cover_icon?: string
+          cover_path?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          expected_end_date?: string | null
+          goal_id?: string | null
+          id?: string
+          platform?: string | null
+          position?: number
+          start_date?: string | null
+          started_at?: string | null
+          status?: string
+          title?: string
+          total_hours?: number | null
+          total_lessons?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courses_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "courses_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       goals: {
         Row: {
           archived_at: string | null
@@ -210,6 +301,7 @@ export type Database = {
         }
         Returns: Json
       }
+      reorder_courses: { Args: { p_course_ids: string[] }; Returns: undefined }
       set_study_goals: {
         Args: {
           p_daily_hours: number
@@ -233,6 +325,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      soft_delete_course: { Args: { p_course_id: string }; Returns: boolean }
       soft_delete_goal: { Args: { p_goal_id: string }; Returns: boolean }
     }
     Enums: {
