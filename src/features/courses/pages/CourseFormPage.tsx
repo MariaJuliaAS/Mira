@@ -478,11 +478,11 @@ export function CourseFormPage() {
               <div className="flex items-center justify-between gap-2">
                 <Label
                   htmlFor="course-total-lessons"
-                  className="text-sm font-semibold text-foreground"
+                  className="text-sm font-semibold whitespace-nowrap text-foreground"
                 >
-                  Quantidade total de aulas
+                  Total de aulas
                 </Label>
-                <span className="text-xs text-ink-subtle">Opcional</span>
+                <span className="shrink-0 text-xs text-ink-subtle">Opcional</span>
               </div>
               <Input
                 id="course-total-lessons"
@@ -505,11 +505,11 @@ export function CourseFormPage() {
               <div className="flex items-center justify-between gap-2">
                 <Label
                   htmlFor="course-total-hours"
-                  className="text-sm font-semibold text-foreground"
+                  className="text-sm font-semibold whitespace-nowrap text-foreground"
                 >
-                  Carga horária total (h)
+                  Carga horária (h)
                 </Label>
-                <span className="text-xs text-ink-subtle">Opcional</span>
+                <span className="shrink-0 text-xs text-ink-subtle">Opcional</span>
               </div>
               <Input
                 id="course-total-hours"

@@ -91,6 +91,24 @@ export async function listCourses(): Promise<Course[]> {
   return attachSignedCovers(normalized)
 }
 
+export async function listCoursesByGoal(goalId: string): Promise<Course[]> {
+  const { data, error } = await supabase
+    .from('courses')
+    .select(COURSE_COLUMNS)
+    .eq('goal_id', goalId)
+    .is('deleted_at', null)
+    .order('position', { ascending: true })
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    throw new Error(
+      getCourseErrorMessage(error, 'Não foi possível carregar os cursos deste objetivo.'),
+    )
+  }
+
+  return (data ?? []).map(normalizeCourse)
+}
+
 export async function getCourseById(courseId: string): Promise<Course | null> {
   const { data, error } = await supabase
     .from('courses')
