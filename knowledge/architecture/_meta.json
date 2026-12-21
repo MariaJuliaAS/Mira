@@ -1,0 +1,35 @@
+{
+  "area": "architecture",
+  "files": {
+    "overview.md": {
+      "covers": ["overview", "c4", "architecture", "spa", "supabase"],
+      "sources": ["package.json", "index.html", "src/app/App.tsx", "src/app/router.tsx"],
+      "source_hash": "8a49a60d5a56",
+      "updated": "2026-12-21"
+    },
+    "exports.md": {
+      "covers": ["ui-routes", "routing", "route-guards", "navigation"],
+      "sources": ["src/app/router.tsx", "src/app/guards.tsx", "src/components/Sidebar.tsx"],
+      "source_hash": "e3b0c44298fc",
+      "updated": "2026-12-21"
+    },
+    "dependencies.md": {
+      "covers": ["supabase-postgres", "supabase-auth", "supabase-storage", "course-covers", "browser-storage"],
+      "sources": ["package.json", "src/lib/supabase.ts", "src/features/courses/api.ts"],
+      "source_hash": "922b6e9554e4",
+      "updated": "2026-12-21"
+    },
+    "data.md": {
+      "covers": ["profiles", "goals", "courses", "study-goal-history", "user-settings", "rpc", "soft-delete", "migrations"],
+      "sources": ["src/types/database.ts", "src/features/goals/api.ts", "src/features/courses/api.ts", "src/features/onboarding/api.ts"],
+      "source_hash": "e3b0c44298fc",
+      "updated": "2026-12-21"
+    },
+    "config.md": {
+      "covers": ["env-vars", "vite", "typescript", "eslint", "shadcn", "tailwind-theme"],
+      "sources": ["src/lib/supabase.ts", "vite.config.ts", "components.json", "eslint.config.js", "tsconfig.app.json", "src/index.css"],
+      "source_hash": "33f71ccccb19",
+      "updated": "2026-12-21"
+    }
+  }
+}

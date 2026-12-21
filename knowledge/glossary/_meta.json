@@ -1,0 +1,11 @@
+{
+  "area": "glossary",
+  "files": {
+    "terms.md": {
+      "covers": ["terms", "acronyms", "domain-glossary"],
+      "sources": ["src/types/database.ts", "src/features/onboarding/schemas.ts", "src/features/goals/types.ts", "src/features/courses/types.ts"],
+      "source_hash": "e3b0c44298fc",
+      "updated": "2026-12-21"
+    }
+  }
+}
