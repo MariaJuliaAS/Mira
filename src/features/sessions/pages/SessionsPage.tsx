@@ -463,8 +463,9 @@ export function SessionsPage() {
           </button>
         </div>
       ) : (
-        <div className="space-y-8">
-          {groupedDays.map((group) => (
+        <div>
+          <div className="space-y-8">
+            {groupedDays.map((group) => (
             <section key={group.date} className="space-y-1">
               <div className="flex items-center justify-between border-b border-line pb-2.5">
                 <div className="flex items-center gap-2.5">
@@ -608,6 +609,7 @@ export function SessionsPage() {
               </div>
             </section>
           ))}
+          </div>
 
           {/* Paginação */}
           <footer className="flex flex-col items-center justify-between gap-3 border-t border-line pt-5 sm:flex-row">
