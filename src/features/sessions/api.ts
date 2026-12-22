@@ -238,13 +238,12 @@ export async function getCurrentStudyGoals(): Promise<CurrentStudyGoals | null> 
   return data
 }
 
-export async function listOpenActivitiesForSession(todayIso: string): Promise<Activity[]> {
+export async function listOpenActivitiesForSession(): Promise<Activity[]> {
   const { data, error } = await supabase
     .from('activities')
     .select(ACTIVITY_COLUMNS)
     .is('deleted_at', null)
     .in('status', ['planned', 'in_progress'])
-    .lte('scheduled_date', todayIso)
     .order('scheduled_date', { ascending: true })
     .order('start_time', { ascending: true, nullsFirst: true })
     .order('created_at', { ascending: true })
@@ -266,7 +265,7 @@ export async function listSessionReferenceEntities(): Promise<SessionEntityLooku
       .order('created_at', { ascending: false }),
     supabase
       .from('courses')
-      .select('id, title, platform, goal_id, deleted_at')
+      .select('id, title, platform, goal_id, completed_lessons, total_lessons, deleted_at')
       .order('position', { ascending: true }),
     supabase
       .from('activities')

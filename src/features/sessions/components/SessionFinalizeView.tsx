@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check } from 'lucide-react'
+import { Check, Minus, Plus } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { MiraLogo } from '@/components/MiraLogo'
+import { updateCourseCompletedLessons } from '@/features/courses/api'
 import { ACTIVITY_TYPE_LABELS } from '@/features/planning/utils'
 import { completeStudySession } from '../api'
 import {
@@ -48,6 +49,7 @@ export function SessionFinalizeView({
 
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [discardOpen, setDiscardOpen] = useState(false)
+  const [lessonsToAdd, setLessonsToAdd] = useState(0)
 
   const linkedGoal = session.goal_id ? lookup.goalsById.get(session.goal_id) : undefined
   const linkedCourse = session.course_id
@@ -56,6 +58,12 @@ export function SessionFinalizeView({
   const linkedActivity = session.activity_id
     ? lookup.activitiesById.get(session.activity_id)
     : undefined
+
+  const canUpdateCourseLessons = Boolean(linkedCourse && linkedCourse.deleted_at === null)
+  const maxAddableLessons =
+    linkedCourse && linkedCourse.total_lessons != null
+      ? Math.max(0, linkedCourse.total_lessons - linkedCourse.completed_lessons)
+      : 999
 
   const canCompleteActivity =
     Boolean(linkedActivity) &&
@@ -122,6 +130,16 @@ export function SessionFinalizeView({
         ...metrics,
         complete_activity: canCompleteActivity ? values.complete_activity : false,
       })
+      if (canUpdateCourseLessons && linkedCourse && lessonsToAdd > 0) {
+        try {
+          await updateCourseCompletedLessons(
+            linkedCourse.id,
+            linkedCourse.completed_lessons + lessonsToAdd,
+          )
+        } catch {
+          // A sessão já foi salva; eventual falha na atualização do curso não impede seguir
+        }
+      }
       onSaved(saved)
     } catch (err) {
       setSubmitError(
@@ -370,6 +388,79 @@ export function SessionFinalizeView({
                 {formatDurationZeroPaddedHours(previewDurationMinutes)}min da sessão. Os
                 valores não são somados.
               </p>
+
+              {canUpdateCourseLessons && linkedCourse && (
+                <div className="flex flex-col justify-between gap-4 rounded-[18px] bg-butter-100/80 px-5 py-4 sm:flex-row sm:items-center">
+                  <div className="min-w-0">
+                    <p className="text-[11px] font-bold tracking-[0.06em] text-butter-text uppercase">
+                      ANDAMENTO DAS AULAS · OPCIONAL
+                    </p>
+                    <p className="mt-0.5 truncate text-sm font-bold text-foreground">
+                      {linkedCourse.title}
+                    </p>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      {linkedCourse.total_lessons != null ? (
+                        <>
+                          {linkedCourse.completed_lessons} de {linkedCourse.total_lessons}{' '}
+                          aulas concluídas
+                          {lessonsToAdd > 0 && (
+                            <strong className="ml-1.5 font-semibold text-foreground">
+                              → {linkedCourse.completed_lessons + lessonsToAdd} de{' '}
+                              {linkedCourse.total_lessons}
+                            </strong>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          {linkedCourse.completed_lessons}{' '}
+                          {linkedCourse.completed_lessons === 1
+                            ? 'aula concluída'
+                            : 'aulas concluídas'}
+                          {lessonsToAdd > 0 && (
+                            <strong className="ml-1.5 font-semibold text-foreground">
+                              → {linkedCourse.completed_lessons + lessonsToAdd}
+                            </strong>
+                          )}
+                        </>
+                      )}
+                    </p>
+                  </div>
+
+                  {maxAddableLessons === 0 ? (
+                    <span className="inline-flex h-8 shrink-0 items-center rounded-full bg-success-bg px-3 text-xs font-semibold text-success-text">
+                      Todas as aulas concluídas
+                    </span>
+                  ) : (
+                    <div className="flex shrink-0 items-center gap-2">
+                      {lessonsToAdd > 0 && (
+                        <span className="mr-1 rounded-full bg-white px-2.5 py-1 text-xs font-bold text-foreground ring-1 ring-border">
+                          +{lessonsToAdd}
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        aria-label="Diminuir 1 aula concluída nesta sessão"
+                        disabled={lessonsToAdd === 0}
+                        onClick={() => setLessonsToAdd((prev) => Math.max(0, prev - 1))}
+                        className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-border bg-white text-foreground transition-colors hover:bg-sand-100 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Minus className="size-4 stroke-[2.2]" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={lessonsToAdd >= maxAddableLessons}
+                        onClick={() =>
+                          setLessonsToAdd((prev) => Math.min(maxAddableLessons, prev + 1))
+                        }
+                        className="inline-flex h-10 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-foreground px-4 text-xs font-bold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Plus className="size-3.5 stroke-[2.4]" />
+                        1 aula concluída
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </section>
 
             {/* Bloco 2: Desempenho em questões */}

@@ -96,7 +96,7 @@ export function StudySessionTimerPage() {
 
     Promise.all([
       getActiveStudySession(),
-      listOpenActivitiesForSession(todayIso),
+      listOpenActivitiesForSession(),
       listSessionReferenceEntities(),
       listCompletedSessionsByDateRange(weekStart, weekEnd),
     ])
@@ -375,18 +375,6 @@ export function StudySessionTimerPage() {
         </header>
 
         <main className="mx-auto flex w-full max-w-[780px] flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-          {isPaused ? (
-            <span className="inline-flex h-8 items-center gap-2 rounded-full bg-butter-100 px-3.5 text-xs font-semibold text-butter-text">
-              <Pause className="size-3.5 stroke-[2.4]" />
-              Sessão pausada
-            </span>
-          ) : (
-            <span className="inline-flex h-8 items-center gap-2 rounded-full bg-success-bg px-3.5 text-xs font-semibold text-success-text">
-              <span className="size-2 rounded-full bg-success" />
-              Sessão em andamento
-            </span>
-          )}
-
           <h1 className="mt-4 font-heading text-[32px] leading-[36px] font-extrabold tracking-[-0.03em] text-foreground sm:text-[40px] sm:leading-[44px]">
             {sessionTitle}
           </h1>
@@ -539,10 +527,6 @@ export function StudySessionTimerPage() {
       </header>
 
       <main className="mx-auto flex w-full max-w-[820px] flex-1 flex-col items-center justify-center px-6 py-8 text-center">
-        <span className="inline-flex h-8 items-center gap-2 rounded-full bg-sand-100 px-3.5 text-xs font-medium text-ink-muted">
-          <span className="size-1.5 rounded-full bg-ink-disabled" />
-          Pronta para iniciar
-        </span>
 
         <h1 className="mt-4 font-heading text-[32px] leading-[36px] font-extrabold tracking-[-0.03em] text-foreground sm:text-[40px] sm:leading-[44px]">
           O que você vai estudar agora?
@@ -570,14 +554,16 @@ export function StudySessionTimerPage() {
             >
               <option value="">Sessão livre (sem atividade vinculada)</option>
               {openActivities.map((act) => {
-                const overdueTag =
+                const dateTag =
                   act.scheduled_date < todayIso
                     ? ` · Atrasada (${formatShortDatePt(act.scheduled_date)})`
-                    : ' · Hoje'
+                    : act.scheduled_date === todayIso
+                      ? ' · Hoje'
+                      : ` · ${formatShortDatePt(act.scheduled_date)}`
                 return (
                   <option key={act.id} value={act.id}>
                     {act.title}
-                    {overdueTag}
+                    {dateTag}
                   </option>
                 )
               })}

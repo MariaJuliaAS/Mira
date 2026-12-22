@@ -32,6 +32,8 @@ export interface SessionCourseRef {
   title: string
   platform: string | null
   goal_id: string | null
+  completed_lessons: number
+  total_lessons: number | null
   deleted_at: string | null
 }
 
