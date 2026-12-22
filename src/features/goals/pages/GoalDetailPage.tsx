@@ -13,11 +13,20 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { cn } from 'cn'
+import { useAuth } from '@/features/auth/context/AuthContext'
 import { useGoalCourses } from '@/features/courses/hooks/useGoalCourses'
 import {
   computeCoursePercentage,
   COURSE_STATUS_CONFIG,
 } from '@/features/courses/utils'
+import { getTodayInTimezone } from '@/features/planning/utils'
+import { CompactSessionList } from '@/features/sessions/components/CompactSessionList'
+import { useGoalSessions } from '@/features/sessions/hooks/useEntitySessions'
+import {
+  buildLastEightWeeksRhythm,
+  formatDurationZeroPaddedHours,
+  summarizeSessions,
+} from '@/features/sessions/utils'
 import { updateGoalStatus } from '../api'
 import { ArchiveGoalModal } from '../components/ArchiveGoalModal'
 import { CategoryIcon } from '../components/CategoryIcon'
@@ -27,22 +36,38 @@ import { useGoal } from '../hooks/useGoal'
 import type { GoalStatus } from '../types'
 import {
   formatGoalDeadline,
-  getLastEightWeekLabels,
   GOAL_STATUS_CONFIG,
 } from '../utils'
 
 export function GoalDetailPage() {
   const { goalId } = useParams<{ goalId: string }>()
   const navigate = useNavigate()
+  const { profile } = useAuth()
   const { goal, setGoal, isLoading, error, refetch } = useGoal(goalId)
   const { courses: linkedCourses } = useGoalCourses(goalId)
+  const { sessions: goalSessions } = useGoalSessions(goalId)
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isArchiveOpen, setIsArchiveOpen] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
 
-  const weekLabels = useMemo(() => getLastEightWeekLabels(), [])
+  const todayIso = useMemo(
+    () => getTodayInTimezone(profile?.timezone),
+    [profile?.timezone],
+  )
+  const sessionSummary = useMemo(
+    () => summarizeSessions(goalSessions),
+    [goalSessions],
+  )
+  const weeklyRhythm = useMemo(
+    () => buildLastEightWeeksRhythm(goalSessions, todayIso),
+    [goalSessions, todayIso],
+  )
+  const courseTitleById = useMemo(
+    () => new Map(linkedCourses.map((c) => [c.id, c.title])),
+    [linkedCourses],
+  )
 
   const handleStatusChange = async (nextStatus: GoalStatus) => {
     if (!goal) return
@@ -322,9 +347,12 @@ export function GoalDetailPage() {
           <div className="flex flex-col gap-1">
             <span className="text-xs font-medium text-ink-muted">Tempo dedicado</span>
             <span className="font-heading text-[28px] leading-8 font-extrabold tracking-[-0.03em] text-foreground">
-              0h 00
+              {formatDurationZeroPaddedHours(sessionSummary.totalMinutes)}
             </span>
-            <span className="text-xs text-ink-muted">em 0 sessões</span>
+            <span className="text-xs text-ink-muted">
+              em {sessionSummary.sessionCount}{' '}
+              {sessionSummary.sessionCount === 1 ? 'sessão' : 'sessões'}
+            </span>
           </div>
 
           <div className="flex flex-col gap-1 lg:pl-6">
@@ -350,9 +378,13 @@ export function GoalDetailPage() {
           <div className="flex flex-col gap-1 lg:pl-6">
             <span className="text-xs font-medium text-ink-muted">Revisões</span>
             <span className="font-heading text-[28px] leading-8 font-extrabold tracking-[-0.03em] text-foreground">
-              0
+              {sessionSummary.reviewCount}
             </span>
-            <span className="text-xs text-ink-muted">sessões de revisão</span>
+            <span className="text-xs text-ink-muted">
+              {sessionSummary.reviewCount === 1
+                ? 'sessão de revisão'
+                : 'sessões de revisão'}
+            </span>
           </div>
         </div>
 
@@ -362,9 +394,11 @@ export function GoalDetailPage() {
             <span className="text-xs font-medium text-ink-muted">Páginas lidas</span>
             <div className="flex items-baseline gap-1.5">
               <span className="font-heading text-[22px] leading-7 font-extrabold text-foreground">
-                0
+                {sessionSummary.pagesRead}
               </span>
-              <span className="text-xs text-ink-muted">páginas</span>
+              <span className="text-xs text-ink-muted">
+                {sessionSummary.pagesRead === 1 ? 'página' : 'páginas'}
+              </span>
             </div>
           </div>
 
@@ -372,7 +406,7 @@ export function GoalDetailPage() {
             <span className="text-xs font-medium text-ink-muted">Vídeos assistidos</span>
             <div className="flex items-baseline gap-1.5">
               <span className="font-heading text-[22px] leading-7 font-extrabold text-foreground">
-                0h 00
+                {formatDurationZeroPaddedHours(sessionSummary.videoMinutes)}
               </span>
               <span className="text-xs text-ink-muted">em aulas</span>
             </div>
@@ -383,16 +417,23 @@ export function GoalDetailPage() {
               <span className="text-xs font-medium text-ink-muted">
                 Questões neste objetivo
               </span>
-              <span className="text-xs font-semibold text-foreground">0% de acertos</span>
+              <span className="text-xs font-semibold text-foreground">
+                {sessionSummary.accuracyPercent}% de acertos
+              </span>
             </div>
             <div className="flex items-baseline gap-1.5">
               <span className="font-heading text-[22px] leading-7 font-extrabold text-foreground">
-                0
+                {sessionSummary.questionsCorrect}
               </span>
-              <span className="text-xs text-ink-muted">corretas de 0 resolvidas</span>
+              <span className="text-xs text-ink-muted">
+                corretas de {sessionSummary.questionsTotal} resolvidas
+              </span>
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-sand-100">
-              <div className="h-full w-0 rounded-full bg-success" />
+              <div
+                style={{ width: `${sessionSummary.accuracyPercent}%` }}
+                className="h-full rounded-full bg-success transition-all"
+              />
             </div>
           </div>
         </div>
@@ -516,8 +557,11 @@ export function GoalDetailPage() {
               Seu ritmo ao longo das semanas
             </h2>
             <p className="mt-1 text-sm text-ink-muted">
-              Média de 0h 00 por semana · esta semana você já fez{' '}
-              <span className="font-semibold text-foreground">0h 00</span>
+              Média de {formatDurationZeroPaddedHours(weeklyRhythm.averageMinutesPerWeek)}{' '}
+              por semana · esta semana você já fez{' '}
+              <span className="font-semibold text-foreground">
+                {formatDurationZeroPaddedHours(weeklyRhythm.currentWeekMinutes)}
+              </span>
             </p>
           </div>
           <span className="text-[11px] font-semibold tracking-[0.06em] text-ink-muted uppercase">
@@ -526,26 +570,38 @@ export function GoalDetailPage() {
         </div>
 
         <div className="grid grid-cols-4 gap-3 sm:grid-cols-8">
-          {weekLabels.map((label, index) => {
-            const isCurrent = index === weekLabels.length - 1
+          {weeklyRhythm.buckets.map((bucket) => {
+            const barHeightPx =
+              weeklyRhythm.maxMinutes > 0 && bucket.minutes > 0
+                ? Math.max(12, Math.round((bucket.minutes / weeklyRhythm.maxMinutes) * 80))
+                : 12
             return (
-              <div key={label} className="flex flex-col items-center gap-2">
-                <span className="text-[11px] font-medium text-ink-subtle">0h 00</span>
+              <div key={bucket.weekStart} className="flex flex-col items-center gap-2">
+                <span className="text-[11px] font-medium text-ink-subtle">
+                  {formatDurationZeroPaddedHours(bucket.minutes)}
+                </span>
                 <div className="flex h-20 w-full items-end">
                   <div
+                    style={{ height: `${barHeightPx}px` }}
                     className={cn(
-                      'h-3 w-full rounded-[8px]',
-                      isCurrent ? 'bg-butter-500/80' : 'bg-butter-150',
+                      'w-full rounded-[8px] transition-all',
+                      bucket.isCurrent
+                        ? bucket.minutes > 0
+                          ? 'bg-butter-600'
+                          : 'bg-butter-500/80'
+                        : bucket.minutes > 0
+                          ? 'bg-butter-500'
+                          : 'bg-butter-150',
                     )}
                   />
                 </div>
                 <span
                   className={cn(
                     'text-[11px]',
-                    isCurrent ? 'font-bold text-foreground' : 'text-ink-muted',
+                    bucket.isCurrent ? 'font-bold text-foreground' : 'text-ink-muted',
                   )}
                 >
-                  {label}
+                  {bucket.label}
                 </span>
               </div>
             )
@@ -559,18 +615,31 @@ export function GoalDetailPage() {
           <h2 className="font-heading text-[22px] leading-7 font-extrabold tracking-[-0.03em] text-foreground">
             Histórico de sessões
           </h2>
-          <span className="text-xs font-semibold text-ink-muted">0 sessões registradas</span>
+          <span className="text-xs font-semibold text-ink-muted">
+            {sessionSummary.sessionCount}{' '}
+            {sessionSummary.sessionCount === 1
+              ? 'sessão registrada'
+              : 'sessões registradas'}
+          </span>
         </div>
 
-        <div className="rounded-[20px] border border-border bg-white px-6 py-10 text-center">
-          <p className="text-sm font-semibold text-foreground">
-            Nenhuma sessão registrada para este objetivo
-          </p>
-          <p className="mt-1 text-xs leading-5 text-ink-muted">
-            Assim que você concluir sessões de estudo vinculadas a este objetivo, o histórico
-            aparecerá aqui.
-          </p>
-        </div>
+        {goalSessions.length === 0 ? (
+          <div className="rounded-[20px] border border-border bg-white px-6 py-10 text-center">
+            <p className="text-sm font-semibold text-foreground">
+              Nenhuma sessão registrada para este objetivo
+            </p>
+            <p className="mt-1 text-xs leading-5 text-ink-muted">
+              Assim que você concluir sessões de estudo vinculadas a este objetivo, o histórico
+              aparecerá aqui.
+            </p>
+          </div>
+        ) : (
+          <CompactSessionList
+            sessions={goalSessions}
+            timezone={profile?.timezone}
+            courseTitleById={courseTitleById}
+          />
+        )}
       </section>
 
       <EditGoalModal

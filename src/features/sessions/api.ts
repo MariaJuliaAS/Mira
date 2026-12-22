@@ -166,6 +166,48 @@ export async function listCompletedSessionsByDateRange(
   return (data ?? []).map(normalizeSession)
 }
 
+export async function listCompletedSessionsByGoal(
+  goalId: string,
+): Promise<StudySession[]> {
+  const { data, error } = await supabase
+    .from('study_sessions')
+    .select(STUDY_SESSION_COLUMNS)
+    .eq('goal_id', goalId)
+    .eq('status', 'completed')
+    .is('deleted_at', null)
+    .order('session_date', { ascending: false })
+    .order('started_at', { ascending: false })
+
+  if (error) {
+    throw new Error(
+      getSessionErrorMessage(error, 'Não foi possível carregar as sessões deste objetivo.'),
+    )
+  }
+
+  return (data ?? []).map(normalizeSession)
+}
+
+export async function listCompletedSessionsByCourse(
+  courseId: string,
+): Promise<StudySession[]> {
+  const { data, error } = await supabase
+    .from('study_sessions')
+    .select(STUDY_SESSION_COLUMNS)
+    .eq('course_id', courseId)
+    .eq('status', 'completed')
+    .is('deleted_at', null)
+    .order('session_date', { ascending: false })
+    .order('started_at', { ascending: false })
+
+  if (error) {
+    throw new Error(
+      getSessionErrorMessage(error, 'Não foi possível carregar as sessões deste curso.'),
+    )
+  }
+
+  return (data ?? []).map(normalizeSession)
+}
+
 export async function getStudySessionById(sessionId: string): Promise<StudySession | null> {
   const { data, error } = await supabase
     .from('study_sessions')

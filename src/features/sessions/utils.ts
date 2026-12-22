@@ -228,3 +228,112 @@ export function computeAccuracyPercent(
   if (total == null || correct == null || total <= 0) return null
   return Math.round((correct / total) * 100)
 }
+
+export interface SessionsAggregateSummary {
+  totalMinutes: number
+  sessionCount: number
+  reviewCount: number
+  pagesRead: number
+  videoMinutes: number
+  questionsTotal: number
+  questionsCorrect: number
+  accuracyPercent: number
+}
+
+export function summarizeSessions(sessions: StudySession[]): SessionsAggregateSummary {
+  let totalMinutes = 0
+  let reviewCount = 0
+  let pagesRead = 0
+  let videoMinutes = 0
+  let questionsTotal = 0
+  let questionsCorrect = 0
+
+  for (const s of sessions) {
+    totalMinutes += s.duration_minutes ?? 0
+    if (s.is_review) reviewCount += 1
+    pagesRead += s.pages_read ?? 0
+    videoMinutes += s.video_minutes ?? 0
+    if (s.questions_total != null && s.questions_correct != null) {
+      questionsTotal += s.questions_total
+      questionsCorrect += s.questions_correct
+    }
+  }
+
+  const accuracyPercent =
+    questionsTotal > 0 ? Math.round((questionsCorrect / questionsTotal) * 100) : 0
+
+  return {
+    totalMinutes,
+    sessionCount: sessions.length,
+    reviewCount,
+    pagesRead,
+    videoMinutes,
+    questionsTotal,
+    questionsCorrect,
+    accuracyPercent,
+  }
+}
+
+export interface WeeklyRhythmBucket {
+  weekStart: string
+  label: string
+  minutes: number
+  isCurrent: boolean
+}
+
+const MONTHS_SHORT_PT = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+]
+
+export function buildLastEightWeeksRhythm(
+  sessions: StudySession[],
+  todayIso: string,
+): {
+  buckets: WeeklyRhythmBucket[]
+  averageMinutesPerWeek: number
+  currentWeekMinutes: number
+  maxMinutes: number
+} {
+  const { weekStart: currentWeekStart } = getWeekBoundsForDate(todayIso)
+
+  const buckets: WeeklyRhythmBucket[] = []
+  for (let i = 7; i >= 0; i--) {
+    const start = addDays(currentWeekStart, -i * 7)
+    const end = addDays(start, 6)
+    const d = parseIsoDate(start)
+    const label = `${String(d.getUTCDate()).padStart(2, '0')} ${MONTHS_SHORT_PT[d.getUTCMonth()] ?? ''}`
+    const minutes = sessions
+      .filter((s) => s.session_date >= start && s.session_date <= end)
+      .reduce((acc, s) => acc + (s.duration_minutes ?? 0), 0)
+
+    buckets.push({
+      weekStart: start,
+      label,
+      minutes,
+      isCurrent: i === 0,
+    })
+  }
+
+  const totalEightWeeks = buckets.reduce((acc, b) => acc + b.minutes, 0)
+  const averageMinutesPerWeek = Math.round(totalEightWeeks / 8)
+  const currentWeekMinutes = buckets[buckets.length - 1]?.minutes ?? 0
+  const maxMinutes = buckets.reduce((max, b) => Math.max(max, b.minutes), 0)
+
+  return {
+    buckets,
+    averageMinutesPerWeek,
+    currentWeekMinutes,
+    maxMinutes,
+  }
+}
