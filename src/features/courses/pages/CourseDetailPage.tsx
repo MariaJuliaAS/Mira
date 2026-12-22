@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import {
   ArrowUpRight,
   Check,
@@ -8,7 +8,14 @@ import {
 } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { cn } from 'cn'
+import { useAuth } from '@/features/auth/context/AuthContext'
 import { useGoal } from '@/features/goals/hooks/useGoal'
+import { CompactSessionList } from '@/features/sessions/components/CompactSessionList'
+import { useCourseSessions } from '@/features/sessions/hooks/useEntitySessions'
+import {
+  formatDurationZeroPaddedHours,
+  summarizeSessions,
+} from '@/features/sessions/utils'
 import { updateCourseCompletedLessons } from '../api'
 import { CourseCover } from '../components/CourseCover'
 import { DeleteCourseModal } from '../components/DeleteCourseModal'
@@ -24,8 +31,15 @@ import {
 export function CourseDetailPage() {
   const { courseId } = useParams<{ courseId: string }>()
   const navigate = useNavigate()
+  const { profile } = useAuth()
   const { course, setCourse, isLoading, error, refetch } = useCourse(courseId)
   const { goal: linkedGoal } = useGoal(course?.goal_id ?? undefined)
+  const { sessions: courseSessions } = useCourseSessions(courseId)
+
+  const sessionSummary = useMemo(
+    () => summarizeSessions(courseSessions),
+    [courseSessions],
+  )
 
   const [isUpdatingLessons, setIsUpdatingLessons] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
@@ -321,7 +335,7 @@ export function CourseDetailPage() {
         )}
       </section>
 
-      {/* Métricas das sessões (estados em 0 até a Fase 6) */}
+      {/* Métricas das sessões */}
       <section
         aria-label="Indicadores do curso"
         className="grid grid-cols-2 gap-6 border-b border-line pb-7 lg:grid-cols-4 lg:divide-x lg:divide-line"
@@ -329,23 +343,32 @@ export function CourseDetailPage() {
         <div className="flex flex-col gap-1">
           <span className="text-xs font-medium text-ink-muted">Estudado nas sessões</span>
           <span className="font-heading text-[24px] leading-7 font-extrabold text-foreground">
-            0h 00
+            {formatDurationZeroPaddedHours(sessionSummary.totalMinutes)}
           </span>
-          <span className="text-xs text-ink-muted">0 sessões · 0 revisões</span>
+          <span className="text-xs text-ink-muted">
+            {sessionSummary.sessionCount}{' '}
+            {sessionSummary.sessionCount === 1 ? 'sessão' : 'sessões'} ·{' '}
+            {sessionSummary.reviewCount}{' '}
+            {sessionSummary.reviewCount === 1 ? 'revisão' : 'revisões'}
+          </span>
         </div>
 
         <div className="flex flex-col gap-1 lg:pl-6">
           <span className="text-xs font-medium text-ink-muted">Páginas lidas</span>
           <span className="font-heading text-[24px] leading-7 font-extrabold text-foreground">
-            0
+            {sessionSummary.pagesRead}
           </span>
-          <span className="text-xs text-ink-muted">páginas registradas</span>
+          <span className="text-xs text-ink-muted">
+            {sessionSummary.pagesRead === 1
+              ? 'página registrada'
+              : 'páginas registradas'}
+          </span>
         </div>
 
         <div className="flex flex-col gap-1 lg:pl-6">
           <span className="text-xs font-medium text-ink-muted">Vídeos assistidos</span>
           <span className="font-heading text-[24px] leading-7 font-extrabold text-foreground">
-            0h 00
+            {formatDurationZeroPaddedHours(sessionSummary.videoMinutes)}
           </span>
           <span className="text-xs text-ink-muted">nas sessões</span>
         </div>
@@ -353,10 +376,12 @@ export function CourseDetailPage() {
         <div className="flex flex-col gap-1 lg:pl-6">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-medium text-ink-muted">Questões</span>
-            <span className="text-xs font-semibold text-success-text">0% acertos</span>
+            <span className="text-xs font-semibold text-success-text">
+              {sessionSummary.accuracyPercent}% acertos
+            </span>
           </div>
           <span className="font-heading text-[24px] leading-7 font-extrabold text-foreground">
-            0 / 0
+            {sessionSummary.questionsCorrect} / {sessionSummary.questionsTotal}
           </span>
           <span className="text-xs text-ink-muted">corretas de resolvidas</span>
         </div>
@@ -369,18 +394,29 @@ export function CourseDetailPage() {
             Histórico de sessões do curso
           </h2>
           <span className="text-xs text-ink-muted">
-            0 sessões vinculadas · assistir vídeo em sessão não marca aula automaticamente
+            {sessionSummary.sessionCount}{' '}
+            {sessionSummary.sessionCount === 1
+              ? 'sessão vinculada'
+              : 'sessões vinculadas'}{' '}
+            · assistir vídeo em sessão não marca aula automaticamente
           </span>
         </div>
 
-        <div className="rounded-[20px] border border-border bg-white px-6 py-10 text-center">
-          <p className="text-sm font-semibold text-foreground">
-            Nenhuma sessão registrada para este curso
-          </p>
-          <p className="mt-1 text-xs leading-5 text-ink-muted">
-            Quando você registrar sessões de estudo vinculadas a este curso, elas aparecerão aqui.
-          </p>
-        </div>
+        {courseSessions.length === 0 ? (
+          <div className="rounded-[20px] border border-border bg-white px-6 py-10 text-center">
+            <p className="text-sm font-semibold text-foreground">
+              Nenhuma sessão registrada para este curso
+            </p>
+            <p className="mt-1 text-xs leading-5 text-ink-muted">
+              Quando você registrar sessões de estudo vinculadas a este curso, elas aparecerão aqui.
+            </p>
+          </div>
+        ) : (
+          <CompactSessionList
+            sessions={courseSessions}
+            timezone={profile?.timezone}
+          />
+        )}
       </section>
 
       <DeleteCourseModal

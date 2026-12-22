@@ -13,6 +13,7 @@ and read the minimum number of tokens. Do not read the whole tree.
 | Architecture | `knowledge/architecture/` | o que a Mira faz, rotas de UI, dependências Supabase, modelos de dados e configuração |
 | Runbook | `knowledge/runbook/` | como instalar, rodar, compilar, lintar e exemplos de chamadas ao Supabase |
 | Glossary | `knowledge/glossary/` | termos de domínio e siglas do projeto |
+| Planning | `knowledge/planning/` | PRDs, planos, slices e evidências de features em andamento |
 
 ## External references
 - Repositório GitHub: https://github.com/MariaJuliaAS/Mira
