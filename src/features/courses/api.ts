@@ -301,9 +301,13 @@ export async function removeCourseCover(
   return normalizeCourse(data)
 }
 
-export async function softDeleteCourse(courseId: string): Promise<boolean> {
+export async function softDeleteCourse(
+  courseId: string,
+  deleteOpenActivities = false,
+): Promise<boolean> {
   const { data, error } = await supabase.rpc('soft_delete_course', {
     p_course_id: courseId,
+    p_delete_open_activities: deleteOpenActivities,
   })
 
   if (error) {

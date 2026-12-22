@@ -15,6 +15,7 @@ import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { GoalDetailPage } from '@/features/goals/pages/GoalDetailPage'
 import { GoalsPage } from '@/features/goals/pages/GoalsPage'
 import { OnboardingPage } from '@/features/onboarding/pages/OnboardingPage'
+import { PlanningPage } from '@/features/planning/pages/PlanningPage'
 
 export const router = createBrowserRouter([
   // Rotas públicas (acessíveis apenas sem login)
@@ -45,6 +46,7 @@ export const router = createBrowserRouter([
           { path: '/cursos/novo', element: <CourseFormPage /> },
           { path: '/cursos/:courseId', element: <CourseDetailPage /> },
           { path: '/cursos/:courseId/editar', element: <CourseFormPage /> },
+          { path: '/planejamento', element: <PlanningPage /> },
         ],
       },
     ],

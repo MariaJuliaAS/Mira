@@ -1,0 +1,14 @@
+{
+  "area": "planning",
+  "schema_version": 1,
+  "generated_at": "2026-12-21T19:57:00Z",
+  "tasks": {
+    "2026-12-21-study-planning": {
+      "title": "Planejamento de Estudos (Fase 5)",
+      "status": "refined",
+      "covers": ["study-planning", "activities", "weekly-calendar", "reschedule", "goal-course-deletion"],
+      "files": ["prd.md"],
+      "updated": "2026-12-21"
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "area": "runbook",
+  "files": {
+    "how-to-run.md": {
+      "covers": ["build", "dev", "lint", "preview", "deploy", "prerequisites"],
+      "sources": ["package.json", "src/lib/supabase.ts"],
+      "source_hash": "922b6e9554e4",
+      "updated": "2026-12-21"
+    },
+    "examples.md": {
+      "covers": ["onboarding-rpc", "create-goal", "soft-delete-rpc", "supabase-usage"],
+      "sources": ["src/features/onboarding/api.ts", "src/features/goals/api.ts", "src/features/courses/api.ts"],
+      "source_hash": "e3b0c44298fc",
+      "updated": "2026-12-21"
+    }
+  }
+}
