@@ -10,12 +10,16 @@ A Mira é uma aplicação SPA client-side; ela não expõe rotas HTTP de servido
 | `/` | `HomeRedirect` — redireciona para `/onboarding` ou `/dashboard` conforme `profiles.onboarding_completed_at` | `PrivateRoute` (autenticado) |
 | `/onboarding` | `OnboardingPage` — fluxo de configuração inicial em 3 etapas | `PrivateRoute` + `OnboardingOnlyRoute` (bloqueado após conclusão do onboarding) |
 | `/dashboard` | `DashboardPage` — tela inicial provisória do painel | `PrivateRoute` (autenticado) |
+| `/sessoes/nova` | `StudySessionTimerPage` — cronômetro em modo foco (pronta, em andamento, pausada) e finalização de sessão | `PrivateRoute` (autenticado) |
 | `/objetivos` | `GoalsPage` — listagem e criação de objetivos (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/objetivos/:goalId` | `GoalDetailPage` — detalhes, edição, arquivamento, exclusão e cursos vinculados ao objetivo | `PrivateRoute` (autenticado) |
 | `/cursos` | `CoursesPage` — listagem e ordenação de cursos (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/cursos/novo` | `CourseFormPage` — criação de novo curso | `PrivateRoute` (autenticado) |
 | `/cursos/:courseId` | `CourseDetailPage` — detalhes, progresso de aulas e exclusão do curso | `PrivateRoute` (autenticado) |
 | `/cursos/:courseId/editar` | `CourseFormPage` — edição de curso existente | `PrivateRoute` (autenticado) |
+| `/planejamento` | `PlanningPage` — planejamento semanal e em lista de atividades de estudo (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
+| `/sessoes` | `SessionsPage` — resumo, filtros e histórico de sessões de estudo (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
+| `/sessoes/:sessionId` | `SessionDetailPage` — detalhes da sessão, impacto nos indicadores semanais, edição e exclusão (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `*` | Fallback — redireciona para `/` (`Navigate to="/" replace`) | — |
 
-> Nota: `src/components/Sidebar.tsx` também exibe links de navegação para `/planejamento`, `/sessoes` e `/progresso`, que ainda não possuem rotas registradas em `src/app/router.tsx` (atualmente caem no fallback `*` → `/`).
+> Nota: `src/components/Sidebar.tsx` também exibe link de navegação para `/progresso`, que ainda não possui rota registrada em `src/app/router.tsx` (atualmente cai no fallback `*` → `/`).

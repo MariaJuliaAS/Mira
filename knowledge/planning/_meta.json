@@ -1,7 +1,7 @@
 {
   "area": "planning",
   "schema_version": 1,
-  "generated_at": "2026-12-21T19:57:00Z",
+  "generated_at": "2026-12-22T19:11:00Z",
   "tasks": {
     "2026-12-21-study-planning": {
       "title": "Planejamento de Estudos (Fase 5)",
@@ -9,6 +9,13 @@
       "covers": ["study-planning", "activities", "weekly-calendar", "reschedule", "goal-course-deletion"],
       "files": ["prd.md"],
       "updated": "2026-12-21"
+    },
+    "2026-12-22-study-sessions": {
+      "title": "Sessões de Estudo",
+      "status": "refined",
+      "covers": ["study-sessions", "timer", "study-history", "session-metrics", "activities-integration"],
+      "files": ["prd.md"],
+      "updated": "2026-12-22"
     }
   }
 }

@@ -3,9 +3,9 @@
   "files": {
     "terms.md": {
       "covers": ["terms", "acronyms", "domain-glossary"],
-      "sources": ["src/types/database.ts", "src/features/onboarding/schemas.ts", "src/features/goals/types.ts", "src/features/courses/types.ts"],
+      "sources": ["src/types/database.ts", "src/features/onboarding/schemas.ts", "src/features/goals/types.ts", "src/features/courses/types.ts", "src/features/planning/types.ts", "src/features/sessions/types.ts"],
       "source_hash": "e3b0c44298fc",
-      "updated": "2026-12-21"
+      "updated": "2026-12-22"
     }
   }
 }

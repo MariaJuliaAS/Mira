@@ -1,4 +1,4 @@
-export type Json =
+﻿export type Json =
   | string
   | number
   | boolean
@@ -321,6 +321,120 @@ export type Database = {
           },
         ]
       }
+      study_sessions: {
+        Row: {
+          activity_id: string | null
+          content_topic: string | null
+          course_id: string | null
+          created_at: string
+          deleted_at: string | null
+          duration_minutes: number | null
+          ended_at: string | null
+          goal_id: string | null
+          id: string
+          is_review: boolean
+          notes: string | null
+          pages_read: number | null
+          pause_count: number
+          paused_at: string | null
+          paused_seconds: number
+          questions_correct: number | null
+          questions_total: number | null
+          session_date: string
+          source: string
+          started_at: string
+          status: string
+          tracked_seconds: number
+          updated_at: string
+          user_id: string
+          video_minutes: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id?: string | null
+          content_topic?: string | null
+          course_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          duration_minutes?: number | null
+          ended_at?: string | null
+          goal_id?: string | null
+          id?: string
+          is_review?: boolean
+          notes?: string | null
+          pages_read?: number | null
+          pause_count?: number
+          paused_at?: string | null
+          paused_seconds?: number
+          questions_correct?: number | null
+          questions_total?: number | null
+          session_date: string
+          source?: string
+          started_at?: string
+          status?: string
+          tracked_seconds?: number
+          updated_at?: string
+          user_id?: string
+          video_minutes?: number | null
+        }
+        Update: {
+          activity_id?: string | null
+          content_topic?: string | null
+          course_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          duration_minutes?: number | null
+          ended_at?: string | null
+          goal_id?: string | null
+          id?: string
+          is_review?: boolean
+          notes?: string | null
+          pages_read?: number | null
+          pause_count?: number
+          paused_at?: string | null
+          paused_seconds?: number
+          questions_correct?: number | null
+          questions_total?: number | null
+          session_date?: string
+          source?: string
+          started_at?: string
+          status?: string
+          tracked_seconds?: number
+          updated_at?: string
+          user_id?: string
+          video_minutes?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "study_sessions_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: false
+            referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_sessions_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_sessions_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "study_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_settings: {
         Row: {
           created_at: string
@@ -390,6 +504,93 @@ export type Database = {
         }
         Returns: Json
       }
+      complete_study_session: {
+        Args: {
+          p_complete_activity?: boolean
+          p_content_topic?: string
+          p_duration_minutes: number
+          p_is_review?: boolean
+          p_notes?: string
+          p_pages_read?: number
+          p_questions_correct?: number
+          p_questions_total?: number
+          p_session_id: string
+          p_video_minutes?: number
+        }
+        Returns: {
+          activity_id: string | null
+          content_topic: string | null
+          course_id: string | null
+          created_at: string
+          deleted_at: string | null
+          duration_minutes: number | null
+          ended_at: string | null
+          goal_id: string | null
+          id: string
+          is_review: boolean
+          notes: string | null
+          pages_read: number | null
+          pause_count: number
+          paused_at: string | null
+          paused_seconds: number
+          questions_correct: number | null
+          questions_total: number | null
+          session_date: string
+          source: string
+          started_at: string
+          status: string
+          tracked_seconds: number
+          updated_at: string
+          user_id: string
+          video_minutes: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "study_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      discard_study_session: {
+        Args: { p_session_id: string }
+        Returns: boolean
+      }
+      pause_study_session: {
+        Args: { p_session_id: string }
+        Returns: {
+          activity_id: string | null
+          content_topic: string | null
+          course_id: string | null
+          created_at: string
+          deleted_at: string | null
+          duration_minutes: number | null
+          ended_at: string | null
+          goal_id: string | null
+          id: string
+          is_review: boolean
+          notes: string | null
+          pages_read: number | null
+          pause_count: number
+          paused_at: string | null
+          paused_seconds: number
+          questions_correct: number | null
+          questions_total: number | null
+          session_date: string
+          source: string
+          started_at: string
+          status: string
+          tracked_seconds: number
+          updated_at: string
+          user_id: string
+          video_minutes: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "study_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       reorder_courses: { Args: { p_course_ids: string[] }; Returns: undefined }
       reschedule_activity: {
         Args: {
@@ -422,6 +623,42 @@ export type Database = {
         SetofOptions: {
           from: "*"
           to: "activities"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      resume_study_session: {
+        Args: { p_session_id: string }
+        Returns: {
+          activity_id: string | null
+          content_topic: string | null
+          course_id: string | null
+          created_at: string
+          deleted_at: string | null
+          duration_minutes: number | null
+          ended_at: string | null
+          goal_id: string | null
+          id: string
+          is_review: boolean
+          notes: string | null
+          pages_read: number | null
+          pause_count: number
+          paused_at: string | null
+          paused_seconds: number
+          questions_correct: number | null
+          questions_total: number | null
+          session_date: string
+          source: string
+          started_at: string
+          status: string
+          tracked_seconds: number
+          updated_at: string
+          user_id: string
+          video_minutes: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "study_sessions"
           isOneToOne: true
           isSetofReturn: false
         }
@@ -460,6 +697,52 @@ export type Database = {
       soft_delete_goal: {
         Args: { p_delete_open_activities?: boolean; p_goal_id: string }
         Returns: boolean
+      }
+      soft_delete_study_session: {
+        Args: { p_session_id: string }
+        Returns: boolean
+      }
+      start_study_session: {
+        Args: {
+          p_activity_id?: string
+          p_content_topic?: string
+          p_course_id?: string
+          p_goal_id?: string
+          p_session_date?: string
+        }
+        Returns: {
+          activity_id: string | null
+          content_topic: string | null
+          course_id: string | null
+          created_at: string
+          deleted_at: string | null
+          duration_minutes: number | null
+          ended_at: string | null
+          goal_id: string | null
+          id: string
+          is_review: boolean
+          notes: string | null
+          pages_read: number | null
+          pause_count: number
+          paused_at: string | null
+          paused_seconds: number
+          questions_correct: number | null
+          questions_total: number | null
+          session_date: string
+          source: string
+          started_at: string
+          status: string
+          tracked_seconds: number
+          updated_at: string
+          user_id: string
+          video_minutes: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "study_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
       }
     }
     Enums: {

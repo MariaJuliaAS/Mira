@@ -11,7 +11,7 @@
       "covers": ["ui-routes", "routing", "route-guards", "navigation"],
       "sources": ["src/app/router.tsx", "src/app/guards.tsx", "src/components/Sidebar.tsx"],
       "source_hash": "e3b0c44298fc",
-      "updated": "2026-12-21"
+      "updated": "2026-12-22"
     },
     "dependencies.md": {
       "covers": ["supabase-postgres", "supabase-auth", "supabase-storage", "course-covers", "browser-storage"],
@@ -20,10 +20,10 @@
       "updated": "2026-12-21"
     },
     "data.md": {
-      "covers": ["profiles", "goals", "courses", "study-goal-history", "user-settings", "rpc", "soft-delete", "migrations"],
-      "sources": ["src/types/database.ts", "src/features/goals/api.ts", "src/features/courses/api.ts", "src/features/onboarding/api.ts"],
+      "covers": ["profiles", "goals", "courses", "activities", "study-planning", "study-sessions", "study-goal-history", "user-settings", "rpc", "soft-delete", "migrations"],
+      "sources": ["src/types/database.ts", "src/features/goals/api.ts", "src/features/courses/api.ts", "src/features/onboarding/api.ts", "src/features/planning/api.ts", "src/features/sessions/api.ts"],
       "source_hash": "e3b0c44298fc",
-      "updated": "2026-12-21"
+      "updated": "2026-12-22"
     },
     "config.md": {
       "covers": ["env-vars", "vite", "typescript", "eslint", "shadcn", "tailwind-theme"],

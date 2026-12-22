@@ -16,6 +16,9 @@ import { GoalDetailPage } from '@/features/goals/pages/GoalDetailPage'
 import { GoalsPage } from '@/features/goals/pages/GoalsPage'
 import { OnboardingPage } from '@/features/onboarding/pages/OnboardingPage'
 import { PlanningPage } from '@/features/planning/pages/PlanningPage'
+import { SessionDetailPage } from '@/features/sessions/pages/SessionDetailPage'
+import { SessionsPage } from '@/features/sessions/pages/SessionsPage'
+import { StudySessionTimerPage } from '@/features/sessions/pages/StudySessionTimerPage'
 
 export const router = createBrowserRouter([
   // Rotas públicas (acessíveis apenas sem login)
@@ -37,6 +40,7 @@ export const router = createBrowserRouter([
         children: [{ path: '/onboarding', element: <OnboardingPage /> }],
       },
       { path: '/dashboard', element: <DashboardPage /> },
+      { path: '/sessoes/nova', element: <StudySessionTimerPage /> },
       {
         element: <AppLayout />,
         children: [
@@ -47,6 +51,8 @@ export const router = createBrowserRouter([
           { path: '/cursos/:courseId', element: <CourseDetailPage /> },
           { path: '/cursos/:courseId/editar', element: <CourseFormPage /> },
           { path: '/planejamento', element: <PlanningPage /> },
+          { path: '/sessoes', element: <SessionsPage /> },
+          { path: '/sessoes/:sessionId', element: <SessionDetailPage /> },
         ],
       },
     ],
