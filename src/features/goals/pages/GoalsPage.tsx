@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Plus, RefreshCw, Search } from 'lucide-react'
 import { cn } from 'cn'
 import { useCourses } from '@/features/courses/hooks/useCourses'
+import { countActivitiesByGoal } from '@/features/planning/api'
 import { reactivateGoal, updateGoalStatus } from '../api'
 import { AddGoalCard } from '../components/AddGoalCard'
 import { ArchiveGoalModal } from '../components/ArchiveGoalModal'
@@ -28,6 +29,24 @@ export function GoalsPage() {
   const [archivingGoal, setArchivingGoal] = useState<Goal | null>(null)
   const [busyGoalId, setBusyGoalId] = useState<string | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [activitiesCountByGoal, setActivitiesCountByGoal] = useState<Map<string, number>>(
+    () => new Map(),
+  )
+
+  useEffect(() => {
+    let active = true
+    countActivitiesByGoal()
+      .then((countsMap) => {
+        if (!active) return
+        setActivitiesCountByGoal(countsMap)
+      })
+      .catch(() => {
+        // mantém contagem zerada em caso de falha silenciosa
+      })
+    return () => {
+      active = false
+    }
+  }, [])
 
   const coursesCountByGoal = useMemo(() => {
     const countsMap = new Map<string, number>()
@@ -234,6 +253,7 @@ export function GoalsPage() {
                 key={goal.id}
                 goal={goal}
                 coursesCount={coursesCountByGoal.get(goal.id) ?? 0}
+                activitiesCount={activitiesCountByGoal.get(goal.id) ?? 0}
                 isBusy={busyGoalId === goal.id}
                 onEdit={(target) => setEditingGoal(target)}
                 onToggleArchive={(target) => void handleToggleArchive(target)}

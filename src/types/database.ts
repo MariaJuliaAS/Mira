@@ -1,4 +1,4 @@
-﻿export type Json =
+export type Json =
   | string
   | number
   | boolean
@@ -14,6 +14,95 @@ export type Database = {
   }
   public: {
     Tables: {
+      activities: {
+        Row: {
+          activity_type: string
+          cancelled_at: string | null
+          completed_at: string | null
+          course_id: string | null
+          created_at: string
+          deleted_at: string | null
+          description: string | null
+          estimated_minutes: number | null
+          goal_id: string | null
+          id: string
+          last_rescheduled_at: string | null
+          priority: string
+          rescheduled_count: number
+          scheduled_date: string
+          start_time: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_type: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          course_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          estimated_minutes?: number | null
+          goal_id?: string | null
+          id?: string
+          last_rescheduled_at?: string | null
+          priority?: string
+          rescheduled_count?: number
+          scheduled_date: string
+          start_time?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          activity_type?: string
+          cancelled_at?: string | null
+          completed_at?: string | null
+          course_id?: string | null
+          created_at?: string
+          deleted_at?: string | null
+          description?: string | null
+          estimated_minutes?: number | null
+          goal_id?: string | null
+          id?: string
+          last_rescheduled_at?: string | null
+          priority?: string
+          rescheduled_count?: number
+          scheduled_date?: string
+          start_time?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activities_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activities_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activities_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           access_url: string | null
@@ -302,6 +391,41 @@ export type Database = {
         Returns: Json
       }
       reorder_courses: { Args: { p_course_ids: string[] }; Returns: undefined }
+      reschedule_activity: {
+        Args: {
+          p_activity_id: string
+          p_clear_start_time?: boolean
+          p_new_date: string
+          p_new_start_time?: string
+        }
+        Returns: {
+          activity_type: string
+          cancelled_at: string | null
+          completed_at: string | null
+          course_id: string | null
+          created_at: string
+          deleted_at: string | null
+          description: string | null
+          estimated_minutes: number | null
+          goal_id: string | null
+          id: string
+          last_rescheduled_at: string | null
+          priority: string
+          rescheduled_count: number
+          scheduled_date: string
+          start_time: string | null
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "activities"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       set_study_goals: {
         Args: {
           p_daily_hours: number
@@ -325,8 +449,18 @@ export type Database = {
           isSetofReturn: false
         }
       }
-      soft_delete_course: { Args: { p_course_id: string }; Returns: boolean }
-      soft_delete_goal: { Args: { p_goal_id: string }; Returns: boolean }
+      soft_delete_activity: {
+        Args: { p_activity_id: string }
+        Returns: boolean
+      }
+      soft_delete_course: {
+        Args: { p_course_id: string; p_delete_open_activities?: boolean }
+        Returns: boolean
+      }
+      soft_delete_goal: {
+        Args: { p_delete_open_activities?: boolean; p_goal_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
