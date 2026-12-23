@@ -1,7 +1,7 @@
 {
   "area": "planning",
   "schema_version": 1,
-  "generated_at": "2026-12-22T19:11:00Z",
+  "generated_at": "2026-12-23T12:56:00Z",
   "tasks": {
     "2026-12-21-study-planning": {
       "title": "Planejamento de Estudos (Fase 5)",
@@ -16,6 +16,21 @@
       "covers": ["study-sessions", "timer", "study-history", "session-metrics", "activities-integration"],
       "files": ["prd.md"],
       "updated": "2026-12-22"
+    },
+    "2026-12-23-progress-consistency-reports": {
+      "title": "Progresso — Consistência, Evolução e Relatórios",
+      "status": "building",
+      "covers": ["progress", "consistency", "streaks", "performance-reports", "hours-evolution", "questions-accuracy"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-client-side-progress-aggregation.md",
+        "adr/002-native-svg-tailwind-charts.md",
+        "slices/S0-progress-foundation.md",
+        "slices/S1-consistency-view.md",
+        "slices/S2-performance-reports-view.md"
+      ],
+      "updated": "2026-12-23"
     }
   }
 }
