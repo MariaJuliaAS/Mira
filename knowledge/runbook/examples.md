@@ -34,3 +34,15 @@ await supabase.rpc('soft_delete_goal', { p_goal_id: '<uuid>' })
 await supabase.rpc('soft_delete_course', { p_course_id: '<uuid>' })
 ```
 Resultado esperado: retorna `true` e preenche `deleted_at`; consultas de listagem filtram `.is('deleted_at', null)`.
+
+
+## Carregar snapshot de progresso (`fetchProgressSnapshot`)
+Chamado por `useProgressData()` em `src/features/progress/api.ts`:
+```ts
+const snapshot = await fetchProgressSnapshot()
+// Executa em paralelo:
+// 1. study_sessions paginada (.eq('status', 'completed').is('deleted_at', null).range(from, from + 999))
+// 2. study_goal_history ordenada por valid_from ascendente
+// 3. goals (.is('deleted_at', null))
+```
+Resultado esperado: retorna `{ sessions, goalHistory, goals }` normalizados para cálculo em memória de consistência, sequência e relatórios em `/progresso`.

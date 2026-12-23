@@ -20,6 +20,5 @@ A Mira é uma aplicação SPA client-side; ela não expõe rotas HTTP de servido
 | `/planejamento` | `PlanningPage` — planejamento semanal e em lista de atividades de estudo (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/sessoes` | `SessionsPage` — resumo, filtros e histórico de sessões de estudo (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/sessoes/:sessionId` | `SessionDetailPage` — detalhes da sessão, impacto nos indicadores semanais, edição e exclusão (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
+| `/progresso` | `ProgressPage` — painel de progresso com abas Consistência e evolução e Desempenho e relatórios (`?aba=relatorios`, dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `*` | Fallback — redireciona para `/` (`Navigate to="/" replace`) | — |
-
-> Nota: `src/components/Sidebar.tsx` também exibe link de navegação para `/progresso`, que ainda não possui rota registrada em `src/app/router.tsx` (atualmente cai no fallback `*` → `/`).
