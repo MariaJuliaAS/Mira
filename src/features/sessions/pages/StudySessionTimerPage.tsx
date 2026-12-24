@@ -42,9 +42,11 @@ const EMPTY_LOOKUP: SessionEntityLookup = {
   goalsById: new Map(),
   coursesById: new Map(),
   activitiesById: new Map(),
+  booksById: new Map(),
   goalsList: [],
   coursesList: [],
   activitiesList: [],
+  booksList: [],
 }
 
 const selectFieldClass =
@@ -72,6 +74,7 @@ export function StudySessionTimerPage() {
   const [selectedActivityId, setSelectedActivityId] = useState('')
   const [selectedGoalId, setSelectedGoalId] = useState('')
   const [selectedCourseId, setSelectedCourseId] = useState('')
+  const [selectedBookId, setSelectedBookId] = useState('')
   const [contentTopic, setContentTopic] = useState('')
 
   // Finalização
@@ -152,6 +155,17 @@ export function StudySessionTimerPage() {
     return nonDeleted.filter((c) => c.goal_id === selectedGoalId)
   }, [lookup.coursesList, selectedGoalId])
 
+  const availableBooks = useMemo(() => {
+    const statusOrder: Record<string, number> = {
+      reading: 0,
+      want_to_read: 1,
+      finished: 2,
+    }
+    return lookup.booksList
+      .filter((b) => b.deleted_at === null)
+      .sort((a, b) => (statusOrder[a.status] ?? 3) - (statusOrder[b.status] ?? 3))
+  }, [lookup.booksList])
+
   const handleSelectActivity = (activityId: string) => {
     setSelectedActivityId(activityId)
     if (!activityId) return
@@ -192,6 +206,7 @@ export function StudySessionTimerPage() {
         activity_id: selectedActivityId || null,
         goal_id: selectedGoalId || null,
         course_id: selectedCourseId || null,
+        book_id: selectedBookId || null,
         content_topic: contentTopic.trim() || null,
         session_date: todayIso,
       })
@@ -537,42 +552,62 @@ export function StudySessionTimerPage() {
           abaixo são opcionais.
         </p>
 
-        {/* Seletor de Atividade planejada / Sessão livre */}
-        <div className="mt-7 w-full max-w-[520px] text-left">
-          <label
-            htmlFor="session-activity-select"
-            className="mb-1.5 block text-xs font-medium text-ink-muted"
-          >
-            Atividade planejada · opcional
-          </label>
-          <div className="relative">
-            <select
-              id="session-activity-select"
-              value={selectedActivityId}
-              onChange={(e) => handleSelectActivity(e.target.value)}
-              className={selectFieldClass}
+        {/* Atividade planejada e Conteúdo */}
+        <div className="mt-7 grid w-full grid-cols-1 gap-3.5 text-left sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="session-activity-select"
+              className="mb-1.5 block text-xs font-medium text-ink-muted"
             >
-              <option value="">Sessão livre (sem atividade vinculada)</option>
-              {openActivities.map((act) => {
-                const dateTag =
-                  act.scheduled_date < todayIso
-                    ? ` · Atrasada (${formatShortDatePt(act.scheduled_date)})`
-                    : act.scheduled_date === todayIso
-                      ? ' · Hoje'
-                      : ` · ${formatShortDatePt(act.scheduled_date)}`
-                return (
-                  <option key={act.id} value={act.id}>
-                    {act.title}
-                    {dateTag}
-                  </option>
-                )
-              })}
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-ink-muted" />
+              Atividade planejada · opcional
+            </label>
+            <div className="relative">
+              <select
+                id="session-activity-select"
+                value={selectedActivityId}
+                onChange={(e) => handleSelectActivity(e.target.value)}
+                className={selectFieldClass}
+              >
+                <option value="">Sessão livre (sem atividade vinculada)</option>
+                {openActivities.map((act) => {
+                  const dateTag =
+                    act.scheduled_date < todayIso
+                      ? ` · Atrasada (${formatShortDatePt(act.scheduled_date)})`
+                      : act.scheduled_date === todayIso
+                        ? ' · Hoje'
+                        : ` · ${formatShortDatePt(act.scheduled_date)}`
+                  return (
+                    <option key={act.id} value={act.id}>
+                      {act.title}
+                      {dateTag}
+                    </option>
+                  )
+                })}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-ink-muted" />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="session-content-input"
+              className="mb-1.5 block text-xs font-medium text-ink-muted"
+            >
+              Conteúdo · opcional
+            </label>
+            <input
+              id="session-content-input"
+              type="text"
+              maxLength={200}
+              value={contentTopic}
+              onChange={(e) => setContentTopic(e.target.value)}
+              placeholder="Ex.: Integrais definidas · cap. 4"
+              className="h-12 w-full rounded-full border border-border bg-white px-4 text-sm font-medium text-foreground outline-none transition-colors placeholder:text-ink-subtle hover:border-border-strong focus:border-foreground"
+            />
           </div>
         </div>
 
-        {/* Objetivo, Curso e Conteúdo */}
+        {/* Objetivo, Curso e Livro */}
         <div className="mt-4 grid w-full grid-cols-1 gap-3.5 text-left sm:grid-cols-3">
           <div>
             <label
@@ -626,20 +661,29 @@ export function StudySessionTimerPage() {
 
           <div>
             <label
-              htmlFor="session-content-input"
+              htmlFor="session-book-select"
               className="mb-1.5 block text-xs font-medium text-ink-muted"
             >
-              Conteúdo · opcional
+              Livro · opcional
             </label>
-            <input
-              id="session-content-input"
-              type="text"
-              maxLength={200}
-              value={contentTopic}
-              onChange={(e) => setContentTopic(e.target.value)}
-              placeholder="Ex.: Integrais definidas · cap. 4"
-              className="h-12 w-full rounded-full border border-border bg-white px-4 text-sm font-medium text-foreground outline-none transition-colors placeholder:text-ink-subtle hover:border-border-strong focus:border-foreground"
-            />
+            <div className="relative">
+              <select
+                id="session-book-select"
+                value={selectedBookId}
+                onChange={(e) => setSelectedBookId(e.target.value)}
+                className={selectFieldClass}
+              >
+                <option value="">Nenhum livro</option>
+                {availableBooks.map((book) => (
+                  <option key={book.id} value={book.id}>
+                    {book.title}
+                    {book.status === 'reading' ? ' · Lendo' : ''}
+                    {book.status === 'want_to_read' ? ' · Quero ler' : ''}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-4 size-4 -translate-y-1/2 text-ink-muted" />
+            </div>
           </div>
         </div>
 

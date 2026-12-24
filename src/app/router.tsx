@@ -14,6 +14,8 @@ import { CoursesPage } from '@/features/courses/pages/CoursesPage'
 import { DashboardPage } from '@/features/dashboard/pages/DashboardPage'
 import { GoalDetailPage } from '@/features/goals/pages/GoalDetailPage'
 import { GoalsPage } from '@/features/goals/pages/GoalsPage'
+import { BookDetailPage } from '@/features/library/pages/BookDetailPage'
+import { LibraryPage } from '@/features/library/pages/LibraryPage'
 import { OnboardingPage } from '@/features/onboarding/pages/OnboardingPage'
 import { PlanningPage } from '@/features/planning/pages/PlanningPage'
 import { ProfileSettingsPage } from '@/features/profile/pages/ProfileSettingsPage'
@@ -52,6 +54,8 @@ export const router = createBrowserRouter([
           { path: '/cursos/novo', element: <CourseFormPage /> },
           { path: '/cursos/:courseId', element: <CourseDetailPage /> },
           { path: '/cursos/:courseId/editar', element: <CourseFormPage /> },
+          { path: '/biblioteca', element: <LibraryPage /> },
+          { path: '/biblioteca/:bookId', element: <BookDetailPage /> },
           { path: '/planejamento', element: <PlanningPage /> },
           { path: '/sessoes', element: <SessionsPage /> },
           { path: '/sessoes/:sessionId', element: <SessionDetailPage /> },

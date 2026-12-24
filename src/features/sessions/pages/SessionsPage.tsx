@@ -496,11 +496,14 @@ export function SessionsPage() {
                   const activity = session.activity_id
                     ? lookup.activitiesById.get(session.activity_id)
                     : undefined
+                  const book = session.book_id
+                    ? lookup.booksById.get(session.book_id)
+                    : undefined
 
                   const title =
                     session.content_topic || activity?.title || 'Sessão livre'
 
-                  const contextParts = [goal?.title, course?.title].filter(Boolean)
+                  const contextParts = [goal?.title, course?.title, book?.title].filter(Boolean)
 
                   const metricsParts: string[] = []
                   if (session.pages_read && session.pages_read > 0) {

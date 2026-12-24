@@ -103,6 +103,94 @@ export type Database = {
           },
         ]
       }
+      books: {
+        Row: {
+          author: string | null
+          course_id: string | null
+          cover_color: string
+          cover_path: string | null
+          created_at: string
+          current_page: number
+          deleted_at: string | null
+          description: string | null
+          finished_at: string | null
+          goal_id: string | null
+          id: string
+          notes: string | null
+          rating: number | null
+          started_at: string | null
+          status: string
+          title: string
+          total_pages: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          author?: string | null
+          course_id?: string | null
+          cover_color?: string
+          cover_path?: string | null
+          created_at?: string
+          current_page?: number
+          deleted_at?: string | null
+          description?: string | null
+          finished_at?: string | null
+          goal_id?: string | null
+          id?: string
+          notes?: string | null
+          rating?: number | null
+          started_at?: string | null
+          status?: string
+          title: string
+          total_pages?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          author?: string | null
+          course_id?: string | null
+          cover_color?: string
+          cover_path?: string | null
+          created_at?: string
+          current_page?: number
+          deleted_at?: string | null
+          description?: string | null
+          finished_at?: string | null
+          goal_id?: string | null
+          id?: string
+          notes?: string | null
+          rating?: number | null
+          started_at?: string | null
+          status?: string
+          title?: string
+          total_pages?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "books_course_id_fkey"
+            columns: ["course_id"]
+            isOneToOne: false
+            referencedRelation: "courses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "books_goal_id_fkey"
+            columns: ["goal_id"]
+            isOneToOne: false
+            referencedRelation: "goals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "books_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       courses: {
         Row: {
           access_url: string | null
@@ -324,6 +412,7 @@ export type Database = {
       study_sessions: {
         Row: {
           activity_id: string | null
+          book_id: string | null
           content_topic: string | null
           course_id: string | null
           created_at: string
@@ -506,6 +595,7 @@ export type Database = {
       }
       complete_study_session: {
         Args: {
+          p_book_id?: string
           p_complete_activity?: boolean
           p_content_topic?: string
           p_duration_minutes: number
@@ -519,6 +609,7 @@ export type Database = {
         }
         Returns: {
           activity_id: string | null
+          book_id: string | null
           content_topic: string | null
           course_id: string | null
           created_at: string
@@ -559,6 +650,7 @@ export type Database = {
         Args: { p_session_id: string }
         Returns: {
           activity_id: string | null
+          book_id: string | null
           content_topic: string | null
           course_id: string | null
           created_at: string
@@ -631,6 +723,7 @@ export type Database = {
         Args: { p_session_id: string }
         Returns: {
           activity_id: string | null
+          book_id: string | null
           content_topic: string | null
           course_id: string | null
           created_at: string
@@ -690,6 +783,10 @@ export type Database = {
         Args: { p_activity_id: string }
         Returns: boolean
       }
+      soft_delete_book: {
+        Args: { p_book_id: string }
+        Returns: boolean
+      }
       soft_delete_course: {
         Args: { p_course_id: string; p_delete_open_activities?: boolean }
         Returns: boolean
@@ -705,6 +802,7 @@ export type Database = {
       start_study_session: {
         Args: {
           p_activity_id?: string
+          p_book_id?: string
           p_content_topic?: string
           p_course_id?: string
           p_goal_id?: string
@@ -712,6 +810,58 @@ export type Database = {
         }
         Returns: {
           activity_id: string | null
+          book_id: string | null
+          content_topic: string | null
+          course_id: string | null
+          created_at: string
+          deleted_at: string | null
+          duration_minutes: number | null
+          ended_at: string | null
+          goal_id: string | null
+          id: string
+          is_review: boolean
+          notes: string | null
+          pages_read: number | null
+          pause_count: number
+          paused_at: string | null
+          paused_seconds: number
+          questions_correct: number | null
+          questions_total: number | null
+          session_date: string
+          source: string
+          started_at: string
+          status: string
+          tracked_seconds: number
+          updated_at: string
+          user_id: string
+          video_minutes: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "study_sessions"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      update_study_session: {
+        Args: {
+          p_activity_id?: string
+          p_book_id?: string
+          p_content_topic?: string
+          p_course_id?: string
+          p_duration_minutes: number
+          p_goal_id?: string
+          p_is_review?: boolean
+          p_notes?: string
+          p_pages_read?: number
+          p_questions_correct?: number
+          p_questions_total?: number
+          p_session_id: string
+          p_video_minutes?: number
+        }
+        Returns: {
+          activity_id: string | null
+          book_id: string | null
           content_topic: string | null
           course_id: string | null
           created_at: string

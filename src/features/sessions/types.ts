@@ -47,19 +47,34 @@ export interface SessionActivityRef {
   deleted_at: string | null
 }
 
+export interface SessionBookRef {
+  id: string
+  title: string
+  author: string | null
+  status: string
+  goal_id: string | null
+  course_id: string | null
+  current_page: number
+  total_pages: number | null
+  deleted_at: string | null
+}
+
 export interface SessionEntityLookup {
   goalsById: Map<string, SessionGoalRef>
   coursesById: Map<string, SessionCourseRef>
   activitiesById: Map<string, SessionActivityRef>
+  booksById: Map<string, SessionBookRef>
   goalsList: SessionGoalRef[]
   coursesList: SessionCourseRef[]
   activitiesList: SessionActivityRef[]
+  booksList: SessionBookRef[]
 }
 
 export interface StartStudySessionInput {
   goal_id?: string | null
   course_id?: string | null
   activity_id?: string | null
+  book_id?: string | null
   content_topic?: string | null
   session_date?: string | null
 }
@@ -67,6 +82,7 @@ export interface StartStudySessionInput {
 export interface CompleteStudySessionInput {
   session_id: string
   duration_minutes: number
+  book_id?: string | null
   content_topic?: string | null
   pages_read?: number | null
   video_minutes?: number | null
@@ -81,6 +97,7 @@ export interface UpdateStudySessionInput {
   goal_id?: string | null
   course_id?: string | null
   activity_id?: string | null
+  book_id?: string | null
   content_topic?: string | null
   duration_minutes: number
   pages_read?: number | null
