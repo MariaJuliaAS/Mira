@@ -67,3 +67,19 @@ await supabase.functions.invoke('delete-account', {
 })
 ```
 Resultado esperado: valida a senha atual no servidor, remove arquivos em `avatars` e `course-covers`, apaga dados do usuário no Postgres, exclui o usuário no Supabase Auth e retorna `{ deleted: true }` (ou HTTP `401` com `code: 'invalid_password'` se a senha estiver incorreta).
+
+
+## Gerenciar livros da biblioteca (`createBook` / `soft_delete_book`)
+Chamado por `BookFormModal` e `DeleteBookModal` em `src/features/library/api.ts`:
+```ts
+await createBook({
+  title: 'Código Limpo',
+  author: 'Robert C. Martin',
+  status: 'want_to_read',
+  total_pages: 425,
+  cover_color: '#EFE6D2',
+})
+
+await softDeleteBook('<book_uuid>', '<cover_path>')
+```
+Resultado esperado: `createBook` insere o livro em `public.books` (e opcionalmente envia a capa para `book-covers`); `softDeleteBook` chama a RPC `soft_delete_book` preservando sessões concluídas no histórico.

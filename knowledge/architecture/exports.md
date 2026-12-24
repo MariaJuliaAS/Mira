@@ -17,6 +17,8 @@ A Mira é uma aplicação SPA client-side com uma Edge Function auxiliar no Supa
 | `/cursos/novo` | `CourseFormPage` — criação de novo curso | `PrivateRoute` (autenticado) |
 | `/cursos/:courseId` | `CourseDetailPage` — detalhes, progresso de aulas e exclusão do curso | `PrivateRoute` (autenticado) |
 | `/cursos/:courseId/editar` | `CourseFormPage` — edição de curso existente | `PrivateRoute` (autenticado) |
+| `/biblioteca` | `LibraryPage` — listagem em estantes (`Lendo`, `Quero ler`, `Já li`), busca e filtros da biblioteca (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
+| `/biblioteca/:bookId` | `BookDetailPage` — detalhes, progresso de páginas, avaliação, anotações e ações do livro (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/planejamento` | `PlanningPage` — planejamento semanal e em lista de atividades de estudo (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/sessoes` | `SessionsPage` — resumo, filtros e histórico de sessões de estudo (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/sessoes/:sessionId` | `SessionDetailPage` — detalhes da sessão, impacto nos indicadores semanais, edição e exclusão (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
@@ -27,4 +29,4 @@ A Mira é uma aplicação SPA client-side com uma Edge Function auxiliar no Supa
 ## Edge Functions
 | Method | Path | Purpose | Auth |
 |---|---|---|---|
-| `POST` | `/functions/v1/delete-account` | Valida senha atual e exclui permanentemente arquivos do Storage (`avatars`, `course-covers`), dados do usuário no Postgres e registro em `auth.users` (`supabase/functions/delete-account/index.ts`) | Bearer JWT + senha atual no corpo JSON (`{ password }`) |
+| `POST` | `/functions/v1/delete-account` | Valida senha atual e exclui permanentemente arquivos do Storage (`avatars`, `course-covers`, `book-covers`), dados do usuário no Postgres e registro em `auth.users` (`supabase/functions/delete-account/index.ts`) | Bearer JWT + senha atual no corpo JSON (`{ password }`) |
