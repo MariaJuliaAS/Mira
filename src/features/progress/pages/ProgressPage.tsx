@@ -13,7 +13,7 @@ export function ProgressPage() {
   const activeTab: ProgressTab =
     searchParams.get('aba') === 'relatorios' ? 'reports' : 'consistency'
 
-  const { sessions, goalHistory, goals, todayIso, isLoading, error, refetch } =
+  const { sessions, goalHistory, goals, finishedBooks, todayIso, isLoading, error, refetch } =
     useProgressData()
 
   const [todayYear, todayMonth] = todayIso.split('-').map(Number)
@@ -105,6 +105,7 @@ export function ProgressPage() {
         <ConsistencyTab
           sessions={sessions}
           goalHistory={goalHistory}
+          finishedBooks={finishedBooks}
           todayIso={todayIso}
           selectedYear={cursor.year}
           selectedMonth={cursor.month}

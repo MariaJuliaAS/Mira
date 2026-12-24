@@ -28,10 +28,17 @@ export interface ProgressGoal {
   status: 'active' | 'paused' | 'completed' | 'archived'
 }
 
+export interface ProgressFinishedBook {
+  id: string
+  title: string
+  finished_at: string
+}
+
 export interface ProgressSnapshot {
   sessions: ProgressSession[]
   goalHistory: StudyGoalHistoryEntry[]
   goals: ProgressGoal[]
+  finishedBooks: ProgressFinishedBook[]
 }
 
 export type CalendarDayState = 'future' | 'rest' | 'studied_light' | 'studied_goal'
@@ -73,6 +80,21 @@ export interface HoursEvolutionData {
   recentAvgMinutes: number
   initialAvgMinutes: number
   weeklyHoursGoal: number
+}
+
+export interface ReadingEvolutionPoint {
+  key: string
+  label: string
+  tooltipLabel: string
+  pagesRead: number
+  isCurrent: boolean
+}
+
+export interface ReadingEvolutionData {
+  mode: HoursEvolutionMode
+  points: ReadingEvolutionPoint[]
+  totalPagesRead: number
+  finishedBooksCount: number
 }
 
 export interface ConsistencyViewModel {

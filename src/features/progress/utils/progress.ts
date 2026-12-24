@@ -14,8 +14,11 @@ import type {
   HoursEvolutionMode,
   HoursEvolutionPoint,
   PerformanceReportViewModel,
+  ProgressFinishedBook,
   ProgressGoal,
   ProgressSession,
+  ReadingEvolutionData,
+  ReadingEvolutionPoint,
   ReportPeriod,
   StudyGoalHistoryEntry,
   WeekHistoryItem,
@@ -345,6 +348,66 @@ export function computeHoursEvolution(
     points.slice(-3).reduce((acc, p) => acc + p.minutes, 0) / 3,
   )
   return { mode, points, recentAvgMinutes, initialAvgMinutes, weeklyHoursGoal }
+}
+
+export function computeReadingEvolution(
+  sessions: ProgressSession[],
+  finishedBooks: ProgressFinishedBook[],
+  todayIso: string,
+  mode: HoursEvolutionMode,
+): ReadingEvolutionData {
+  if (mode === 'weeks') {
+    const { weekStart: currentWeekStart } = getSundayWeekBounds(todayIso)
+    const points: ReadingEvolutionPoint[] = []
+    for (let i = 11; i >= 0; i--) {
+      const ws = addDays(currentWeekStart, -i * 7)
+      const we = addDays(ws, 6)
+      const pagesRead = sessions
+        .filter((s) => s.session_date >= ws && s.session_date <= we)
+        .reduce((acc, s) => acc + s.pages_read, 0)
+      points.push({
+        key: ws,
+        label: formatDayMonthShort(ws),
+        tooltipLabel: formatWeekRangeLabel(ws, we),
+        pagesRead,
+        isCurrent: i === 0,
+      })
+    }
+    const periodStart = addDays(currentWeekStart, -11 * 7)
+    const periodEnd = addDays(currentWeekStart, 6)
+    const totalPagesRead = points.reduce((acc, p) => acc + p.pagesRead, 0)
+    const finishedBooksCount = finishedBooks.filter(
+      (b) => b.finished_at >= periodStart && b.finished_at <= periodEnd,
+    ).length
+    return { mode, points, totalPagesRead, finishedBooksCount }
+  }
+
+  const [todayYear, todayMonth] = todayIso.split('-').map(Number)
+  const points: ReadingEvolutionPoint[] = []
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(Date.UTC(todayYear, todayMonth - 1 - i, 1))
+    const y = d.getUTCFullYear()
+    const m = d.getUTCMonth() + 1
+    const prefix = `${y}-${String(m).padStart(2, '0')}`
+    const pagesRead = sessions
+      .filter((s) => s.session_date.startsWith(prefix))
+      .reduce((acc, s) => acc + s.pages_read, 0)
+    points.push({
+      key: prefix,
+      label: `${formatMonthShortPt(m - 1)}/${String(y).slice(2)}`,
+      tooltipLabel: formatMonthYearPt(y, m),
+      pagesRead,
+      isCurrent: i === 0,
+    })
+  }
+  const firstPrefix = points[0]?.key ?? ''
+  const lastPrefix = points[points.length - 1]?.key ?? ''
+  const totalPagesRead = points.reduce((acc, p) => acc + p.pagesRead, 0)
+  const finishedBooksCount = finishedBooks.filter((b) => {
+    const monthPrefix = b.finished_at.slice(0, 7)
+    return monthPrefix >= firstPrefix && monthPrefix <= lastPrefix
+  }).length
+  return { mode, points, totalPagesRead, finishedBooksCount }
 }
 
 export function computePerformanceReport(
