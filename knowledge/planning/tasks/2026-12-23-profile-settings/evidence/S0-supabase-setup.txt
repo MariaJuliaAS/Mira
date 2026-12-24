@@ -1,0 +1,25 @@
+S0 — Verificação de Setup Supabase e Build Local (2026-12-24)
+=================================================================
+
+1. Edge Function delete-account (projeto: mira / rxnzyzevebomvckweyls)
+- Deploy autorizado pelo usuário:
+  npx --yes supabase functions deploy delete-account --remote=rxnzyzevebomvckweyls --yes
+- Verificação (npx --yes supabase functions list --remote=rxnzyzevebomvckweyls):
+  - slug: delete-account
+  - status: ACTIVE
+  - version: 1
+  - verify_jwt: true
+
+2. Bucket privado `avatars` + RLS (executado via SQL Editor no Dashboard Supabase)
+- Bucket `avatars`: criado como privado (`public = false`), limite `2097152` bytes (2 MB), MIME types `image/jpeg`, `image/png`, `image/webp`.
+- Políticas RLS em `storage.objects`: 4 políticas criadas (`avatars_select_own`, `avatars_insert_own`, `avatars_update_own`, `avatars_delete_own`) restritas à pasta `auth.uid()::text`.
+- Conferência visual na tela Storage > Files > Buckets: `avatars` listado com `4` políticas, `2 MB`, `image/jpeg, image/png, image/webp`.
+
+3. Políticas RLS em `public.profiles` (verificado via pg_policies no SQL Editor)
+- `profiles_select_own` (SELECT)
+- `profiles_update_own` (UPDATE)
+
+4. Verificação local S0
+- npx tsc -b --noEmit: OK (exit 0)
+- npm run build: OK (✓ built in 1.87s na S0; ✓ built in 1.18s após S1-S3)
+- npx eslint supabase/functions/delete-account/index.ts src/features/profile src/components/UserAvatar.tsx src/components/Sidebar.tsx src/app/router.tsx: OK (exit 0, 0 erros/warnings)

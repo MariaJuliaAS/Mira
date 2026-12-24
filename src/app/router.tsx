@@ -16,6 +16,7 @@ import { GoalDetailPage } from '@/features/goals/pages/GoalDetailPage'
 import { GoalsPage } from '@/features/goals/pages/GoalsPage'
 import { OnboardingPage } from '@/features/onboarding/pages/OnboardingPage'
 import { PlanningPage } from '@/features/planning/pages/PlanningPage'
+import { ProfileSettingsPage } from '@/features/profile/pages/ProfileSettingsPage'
 import { ProgressPage } from '@/features/progress/pages/ProgressPage'
 import { SessionDetailPage } from '@/features/sessions/pages/SessionDetailPage'
 import { SessionsPage } from '@/features/sessions/pages/SessionsPage'
@@ -55,6 +56,7 @@ export const router = createBrowserRouter([
           { path: '/sessoes', element: <SessionsPage /> },
           { path: '/sessoes/:sessionId', element: <SessionDetailPage /> },
           { path: '/progresso', element: <ProgressPage /> },
+          { path: '/perfil', element: <ProfileSettingsPage /> },
         ],
       },
     ],

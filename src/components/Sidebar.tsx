@@ -5,6 +5,7 @@ import {
   Calendar,
   ChartLine,
   LayoutGrid,
+  LogOut,
   Menu,
   Target,
   Timer,
@@ -12,6 +13,7 @@ import {
 } from 'lucide-react'
 import { cn } from 'cn'
 import { MiraLogo } from '@/components/MiraLogo'
+import { UserAvatar } from '@/components/UserAvatar'
 import { useAuth } from '@/features/auth/context/AuthContext'
 
 const NAV_ITEMS = [
@@ -23,17 +25,9 @@ const NAV_ITEMS = [
   { label: 'Progresso', to: '/progresso', icon: ChartLine },
 ] as const
 
-function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return 'M'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase()
-}
-
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { profile } = useAuth()
+  const { profile, signOut } = useAuth()
   const displayName = profile?.full_name?.trim() || 'Estudante'
-  const initials = getInitials(displayName)
 
   return (
     <div className="flex h-full flex-col justify-between bg-cream px-5 pt-8 pb-6">
@@ -64,21 +58,47 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </nav>
       </div>
 
-      <div className="border-t border-line pt-4">
+      <div className="flex flex-col gap-2.5">
         <button
           type="button"
-          className="flex w-full cursor-pointer items-center gap-3 rounded-[10px] px-1.5 py-1.5 text-left transition-colors hover:bg-sand-100/80"
+          onClick={() => {
+            onNavigate?.()
+            void signOut()
+          }}
+          className="flex h-[38px] w-full cursor-pointer items-center gap-3 rounded-[10px] px-3 text-sm leading-[18px] font-medium text-danger transition-colors hover:bg-danger-bg/60"
         >
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-foreground">
-            {initials}
-          </span>
-          <span className="min-w-0">
-            <span className="block truncate text-sm leading-[18px] font-semibold text-foreground">
-              {displayName}
-            </span>
-            <span className="block text-xs leading-4 text-ink-muted">Ver perfil</span>
-          </span>
+          <LogOut className="size-[17px] shrink-0 stroke-[1.9]" />
+          <span>Sair da conta</span>
         </button>
+
+        <div className="border-t border-line pt-3">
+          <NavLink
+            to="/perfil"
+            onClick={onNavigate}
+            className={({ isActive }) =>
+              cn(
+                'flex w-full items-center gap-3 rounded-[12px] px-2.5 py-2 text-left transition-colors',
+                isActive
+                  ? 'bg-primary text-foreground'
+                  : 'hover:bg-sand-100/80',
+              )
+            }
+          >
+            <UserAvatar
+              name={displayName}
+              avatarPath={profile?.avatar_path}
+              size="sm"
+            />
+            <span className="min-w-0">
+              <span className="block truncate text-sm leading-[18px] font-semibold text-foreground">
+                {displayName}
+              </span>
+              <span className="block truncate text-xs leading-4 text-ink-muted">
+                Perfil e configurações
+              </span>
+            </span>
+          </NavLink>
+        </div>
       </div>
     </div>
   )
