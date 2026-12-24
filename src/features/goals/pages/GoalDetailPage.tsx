@@ -22,7 +22,29 @@ import {
 import { listBooksByGoal } from '@/features/library/api'
 import { LinkedBooksSection } from '@/features/library/components/LinkedBooksSection'
 import type { Book } from '@/features/library/types'
-import { getTodayInTimezone } from '@/features/planning/utils'
+import {
+  softDeleteActivity,
+  updateActivityStatus,
+} from '@/features/planning/api'
+import { ActivityDetailModal } from '@/features/planning/components/ActivityDetailModal'
+import { ActivityFormModal } from '@/features/planning/components/ActivityFormModal'
+import { ActivityStatusBadge } from '@/features/planning/components/ActivityStatusBadge'
+import { RescheduleActivityModal } from '@/features/planning/components/RescheduleActivityModal'
+import { useGoalActivities } from '@/features/planning/hooks/useGoalActivities'
+import type { Activity } from '@/features/planning/types'
+import {
+  ACTIVITY_COLOR_GROUP_BY_TYPE,
+  ACTIVITY_COLOR_GROUP_MAP,
+  ACTIVITY_TYPE_LABELS,
+  formatDayMonthPt,
+  formatDurationPt,
+  formatTimeShort,
+  getDisplayActivityStatus,
+  getTodayInTimezone,
+  isOpenActivityStatus,
+  parseIsoDate,
+} from '@/features/planning/utils'
+import { formatWeekdayShortPt } from '@/lib/date'
 import { CompactSessionList } from '@/features/sessions/components/CompactSessionList'
 import { useGoalSessions } from '@/features/sessions/hooks/useEntitySessions'
 import {
@@ -42,18 +64,37 @@ import {
   GOAL_STATUS_CONFIG,
 } from '../utils'
 
+type GoalActivityFilter = 'open' | 'completed' | 'all'
+const INITIAL_VISIBLE_ACTIVITIES = 5
+
 export function GoalDetailPage() {
   const { goalId } = useParams<{ goalId: string }>()
   const navigate = useNavigate()
   const { profile } = useAuth()
   const { goal, setGoal, isLoading, error, refetch } = useGoal(goalId)
   const { courses: linkedCourses } = useGoalCourses(goalId)
+  const {
+    activities: goalActivities,
+    setActivities: setGoalActivities,
+    isLoading: isLoadingActivities,
+    error: activitiesError,
+    refetch: refetchActivities,
+  } = useGoalActivities(goalId)
   const { sessions: goalSessions } = useGoalSessions(goalId)
   const [isEditOpen, setIsEditOpen] = useState(false)
   const [isArchiveOpen, setIsArchiveOpen] = useState(false)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [selectedActivity, setSelectedActivity] = useState<{
+    activity: Activity
+    anchorRect: DOMRect | null
+  } | null>(null)
+  const [editingActivity, setEditingActivity] = useState<Activity | null>(null)
+  const [reschedulingActivity, setReschedulingActivity] = useState<Activity | null>(null)
+  const [isActivityBusy, setIsActivityBusy] = useState(false)
+  const [activityFilter, setActivityFilter] = useState<GoalActivityFilter>('open')
+  const [showAllActivities, setShowAllActivities] = useState(false)
   const [linkedBooks, setLinkedBooks] = useState<Book[]>([])
   const [isLoadingBooks, setIsLoadingBooks] = useState(Boolean(goalId))
   const [booksError, setBooksError] = useState<string | null>(null)
@@ -104,6 +145,90 @@ export function GoalDetailPage() {
     () => new Map(linkedCourses.map((c) => [c.id, c.title])),
     [linkedCourses],
   )
+
+  const sortedActivities = useMemo(() => {
+    return [...goalActivities].sort((a, b) => {
+      const aOpen = isOpenActivityStatus(a.status)
+      const bOpen = isOpenActivityStatus(b.status)
+      if (aOpen !== bOpen) return aOpen ? -1 : 1
+      if (aOpen) {
+        if (a.scheduled_date !== b.scheduled_date) {
+          return a.scheduled_date.localeCompare(b.scheduled_date)
+        }
+        return (a.start_time ?? '99:99').localeCompare(b.start_time ?? '99:99')
+      }
+      return b.scheduled_date.localeCompare(a.scheduled_date)
+    })
+  }, [goalActivities])
+
+  const completedActivitiesCount = useMemo(
+    () => goalActivities.filter((a) => a.status === 'completed').length,
+    [goalActivities],
+  )
+  const openActivitiesCount = useMemo(
+    () => goalActivities.filter((a) => isOpenActivityStatus(a.status)).length,
+    [goalActivities],
+  )
+  const activeActivitiesTotal = completedActivitiesCount + openActivitiesCount
+
+  const filteredActivities = useMemo(() => {
+    if (activityFilter === 'open') {
+      return sortedActivities.filter((a) => isOpenActivityStatus(a.status))
+    }
+    if (activityFilter === 'completed') {
+      return sortedActivities.filter((a) => a.status === 'completed')
+    }
+    return sortedActivities
+  }, [sortedActivities, activityFilter])
+
+  const visibleActivities = showAllActivities
+    ? filteredActivities
+    : filteredActivities.slice(0, INITIAL_VISIBLE_ACTIVITIES)
+
+  const handleActivityStatusChange = async (
+    activity: Activity,
+    nextStatus: 'completed' | 'planned' | 'cancelled',
+  ) => {
+    setIsActivityBusy(true)
+    setActionError(null)
+    try {
+      const updated = await updateActivityStatus(activity.id, nextStatus)
+      setGoalActivities((prev) =>
+        prev.map((item) => (item.id === updated.id ? updated : item)),
+      )
+      setSelectedActivity((prev) =>
+        prev && prev.activity.id === updated.id
+          ? { ...prev, activity: updated }
+          : prev,
+      )
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível atualizar a atividade.',
+      )
+    } finally {
+      setIsActivityBusy(false)
+    }
+  }
+
+  const handleDeleteActivity = async (activity: Activity) => {
+    setIsActivityBusy(true)
+    setActionError(null)
+    try {
+      await softDeleteActivity(activity.id)
+      setGoalActivities((prev) => prev.filter((item) => item.id !== activity.id))
+      setSelectedActivity(null)
+    } catch (err) {
+      setActionError(
+        err instanceof Error
+          ? err.message
+          : 'Não foi possível excluir a atividade.',
+      )
+    } finally {
+      setIsActivityBusy(false)
+    }
+  }
 
   const handleStatusChange = async (nextStatus: GoalStatus) => {
     if (!goal) return
@@ -406,9 +531,14 @@ export function GoalDetailPage() {
           <div className="flex flex-col gap-1 lg:pl-6">
             <span className="text-xs font-medium text-ink-muted">Atividades</span>
             <span className="font-heading text-[28px] leading-8 font-extrabold tracking-[-0.03em] text-foreground">
-              0 / 0
+              {completedActivitiesCount} / {activeActivitiesTotal}
             </span>
-            <span className="text-xs text-ink-muted">0 concluídas · 0 pendentes</span>
+            <span className="text-xs text-ink-muted">
+              {completedActivitiesCount}{' '}
+              {completedActivitiesCount === 1 ? 'concluída' : 'concluídas'} ·{' '}
+              {openActivitiesCount}{' '}
+              {openActivitiesCount === 1 ? 'pendente' : 'pendentes'}
+            </span>
           </div>
 
           <div className="flex flex-col gap-1 lg:pl-6">
@@ -482,17 +612,201 @@ export function GoalDetailPage() {
             <h2 className="font-heading text-[22px] leading-7 font-extrabold tracking-[-0.03em] text-foreground">
               Atividades planejadas
             </h2>
-            <span className="text-xs text-ink-muted">0 em aberto · 0 concluídas</span>
+            <span className="text-xs text-ink-muted">
+              {openActivitiesCount} em aberto · {completedActivitiesCount}{' '}
+              {completedActivitiesCount === 1 ? 'concluída' : 'concluídas'}
+            </span>
           </div>
 
-          <div className="rounded-[20px] border border-border bg-white px-6 py-10 text-center">
-            <p className="text-sm font-semibold text-foreground">
-              Nenhuma atividade vinculada ainda
-            </p>
-            <p className="mt-1 text-xs leading-5 text-ink-muted">
-              As atividades do seu planejamento conectadas a este objetivo aparecerão aqui.
-            </p>
-          </div>
+          {isLoadingActivities ? (
+            <div className="flex flex-col gap-3">
+              {[0, 1, 2].map((item) => (
+                <div
+                  key={item}
+                  className="h-[58px] animate-pulse rounded-[12px] bg-sand-100/60"
+                />
+              ))}
+            </div>
+          ) : activitiesError ? (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] bg-danger-bg px-5 py-4 text-sm text-danger"
+            >
+              <span>{activitiesError}</span>
+              <button
+                type="button"
+                onClick={() => void refetchActivities()}
+                className="cursor-pointer rounded-full border border-danger/30 bg-white px-4 py-1.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-bg"
+              >
+                Tentar novamente
+              </button>
+            </div>
+          ) : sortedActivities.length === 0 ? (
+            <div className="rounded-[20px] border border-border bg-white px-6 py-10 text-center">
+              <p className="text-sm font-semibold text-foreground">
+                Nenhuma atividade vinculada ainda
+              </p>
+              <p className="mt-1 text-xs leading-5 text-ink-muted">
+                As atividades do seu planejamento conectadas a este objetivo aparecerão aqui.
+              </p>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div
+                role="tablist"
+                aria-label="Filtrar atividades do objetivo"
+                className="flex flex-wrap items-center gap-1.5"
+              >
+                {(
+                  [
+                    { id: 'open', label: 'Em aberto', count: openActivitiesCount },
+                    {
+                      id: 'completed',
+                      label: 'Concluídas',
+                      count: completedActivitiesCount,
+                    },
+                    { id: 'all', label: 'Todas', count: goalActivities.length },
+                  ] as const
+                ).map((tab) => {
+                  const isSelected = activityFilter === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      role="tab"
+                      type="button"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setActivityFilter(tab.id)
+                        setShowAllActivities(false)
+                      }}
+                      className={cn(
+                        'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs leading-4 transition-colors',
+                        isSelected
+                          ? 'bg-primary font-semibold text-foreground'
+                          : 'font-medium text-ink-muted hover:bg-sand-100/80 hover:text-foreground',
+                      )}
+                    >
+                      <span>{tab.label}</span>
+                      <span
+                        className={cn(
+                          'text-[11px] font-semibold',
+                          isSelected ? 'text-foreground/80' : 'text-ink-subtle',
+                        )}
+                      >
+                        {tab.count}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              {filteredActivities.length === 0 ? (
+                <p className="py-6 text-sm text-ink-muted">
+                  {activityFilter === 'open'
+                    ? 'Nenhuma atividade em aberto neste objetivo.'
+                    : 'Nenhuma atividade concluída ainda.'}
+                </p>
+              ) : (
+                <>
+                  <div className="flex flex-col divide-y divide-line-soft">
+                    {visibleActivities.map((act) => {
+                      const dateObj = parseIsoDate(act.scheduled_date)
+                      const weekdayLabel = formatWeekdayShortPt(
+                        dateObj.getUTCDay(),
+                        'upper',
+                      )
+                      const dayMonthLabel = formatDayMonthPt(act.scheduled_date)
+                      const displayStatus = getDisplayActivityStatus(act, todayIso)
+                      const colorGroup =
+                        ACTIVITY_COLOR_GROUP_MAP[
+                          ACTIVITY_COLOR_GROUP_BY_TYPE[act.activity_type]
+                        ]
+                      const timeLabel = formatTimeShort(act.start_time)
+                      const durationLabel = formatDurationPt(act.estimated_minutes)
+                      const courseTitle = act.course_id
+                        ? courseTitleById.get(act.course_id)
+                        : null
+                      const isToday = act.scheduled_date === todayIso
+
+                      const metaParts = [ACTIVITY_TYPE_LABELS[act.activity_type]]
+                      if (timeLabel) metaParts.push(timeLabel)
+                      if (durationLabel) metaParts.push(durationLabel)
+                      if (courseTitle) metaParts.push(courseTitle)
+
+                      return (
+                        <button
+                          key={act.id}
+                          type="button"
+                          onClick={(e) =>
+                            setSelectedActivity({
+                              activity: act,
+                              anchorRect: e.currentTarget.getBoundingClientRect(),
+                            })
+                          }
+                          className={cn(
+                            'group flex w-full cursor-pointer items-center justify-between gap-4 py-3.5 text-left transition-colors first:pt-1 last:pb-1 hover:bg-sand-100/45 sm:-mx-2 sm:rounded-[12px] sm:px-2',
+                            act.status === 'cancelled' && 'opacity-65',
+                          )}
+                        >
+                          <div className="flex min-w-0 items-center gap-3.5">
+                            <span
+                              aria-hidden
+                              className={cn(
+                                'h-9 w-1 shrink-0 rounded-full',
+                                colorGroup.dotClass,
+                              )}
+                            />
+
+                            <div className="w-[60px] shrink-0">
+                              <span
+                                className={cn(
+                                  'block text-[10px] leading-3.5 font-semibold tracking-[0.06em] uppercase',
+                                  isToday ? 'text-butter-text' : 'text-ink-subtle',
+                                )}
+                              >
+                                {isToday ? 'HOJE' : weekdayLabel}
+                              </span>
+                              <span className="block text-xs leading-4 font-bold text-foreground">
+                                {dayMonthLabel}
+                              </span>
+                            </div>
+
+                            <div className="min-w-0">
+                              <p
+                                className={cn(
+                                  'truncate text-[15px] leading-5 font-semibold text-foreground',
+                                  act.status === 'cancelled' && 'line-through',
+                                )}
+                              >
+                                {act.title}
+                              </p>
+                              <p className="mt-0.5 truncate text-xs leading-4 text-ink-muted">
+                                {metaParts.join(' · ')}
+                              </p>
+                            </div>
+                          </div>
+
+                          <ActivityStatusBadge status={displayStatus} />
+                        </button>
+                      )
+                    })}
+                  </div>
+
+                  {filteredActivities.length > INITIAL_VISIBLE_ACTIVITIES && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllActivities((prev) => !prev)}
+                      className="mt-1 inline-flex h-9 cursor-pointer items-center self-start rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground transition-colors hover:bg-sand-100/70"
+                    >
+                      {showAllActivities
+                        ? 'Mostrar menos'
+                        : `Ver todas (${filteredActivities.length})`}
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col gap-4 lg:border-l lg:border-line lg:pl-8">
@@ -710,6 +1024,61 @@ export function GoalDetailPage() {
         goal={goal}
         onClose={() => setIsDeleteOpen(false)}
         onDeleted={() => navigate('/objetivos', { replace: true })}
+      />
+
+      <ActivityDetailModal
+        open={Boolean(selectedActivity)}
+        activity={selectedActivity?.activity ?? null}
+        anchorRect={selectedActivity?.anchorRect ?? null}
+        todayIso={todayIso}
+        goalTitle={goal.title}
+        courseTitle={
+          selectedActivity?.activity.course_id
+            ? courseTitleById.get(selectedActivity.activity.course_id) ?? null
+            : null
+        }
+        isBusy={isActivityBusy}
+        onClose={() => setSelectedActivity(null)}
+        onComplete={(act) => void handleActivityStatusChange(act, 'completed')}
+        onReopen={(act) => void handleActivityStatusChange(act, 'planned')}
+        onCancel={(act) => void handleActivityStatusChange(act, 'cancelled')}
+        onDelete={(act) => void handleDeleteActivity(act)}
+        onReschedule={(act) => {
+          setSelectedActivity(null)
+          setReschedulingActivity(act)
+        }}
+        onEdit={(act) => {
+          setSelectedActivity(null)
+          setEditingActivity(act)
+        }}
+      />
+
+      <ActivityFormModal
+        open={Boolean(editingActivity)}
+        activity={editingActivity}
+        initialDate={editingActivity?.scheduled_date ?? todayIso}
+        goals={[goal]}
+        courses={linkedCourses}
+        onClose={() => setEditingActivity(null)}
+        onSaved={(saved) => {
+          setGoalActivities((prev) =>
+            saved.goal_id === goal.id
+              ? prev.map((item) => (item.id === saved.id ? saved : item))
+              : prev.filter((item) => item.id !== saved.id),
+          )
+        }}
+      />
+
+      <RescheduleActivityModal
+        open={Boolean(reschedulingActivity)}
+        activity={reschedulingActivity}
+        todayIso={todayIso}
+        onClose={() => setReschedulingActivity(null)}
+        onUpdated={(updated) => {
+          setGoalActivities((prev) =>
+            prev.map((item) => (item.id === updated.id ? updated : item)),
+          )
+        }}
       />
     </div>
   )

@@ -96,6 +96,28 @@ export async function listActivitiesByRange(
   return (data ?? []).map(normalizeActivity)
 }
 
+export async function listActivitiesByGoal(goalId: string): Promise<Activity[]> {
+  const { data, error } = await supabase
+    .from('activities')
+    .select(ACTIVITY_COLUMNS)
+    .eq('goal_id', goalId)
+    .is('deleted_at', null)
+    .order('scheduled_date', { ascending: true })
+    .order('start_time', { ascending: true, nullsFirst: true })
+    .order('created_at', { ascending: true })
+
+  if (error) {
+    throw new Error(
+      getActivityErrorMessage(
+        error,
+        'Não foi possível carregar as atividades deste objetivo.',
+      ),
+    )
+  }
+
+  return (data ?? []).map(normalizeActivity)
+}
+
 export async function getActivityById(activityId: string): Promise<Activity | null> {
   const { data, error } = await supabase
     .from('activities')
