@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Archive,
   ArchiveRestore,
@@ -19,6 +19,9 @@ import {
   computeCoursePercentage,
   COURSE_STATUS_CONFIG,
 } from '@/features/courses/utils'
+import { listBooksByGoal } from '@/features/library/api'
+import { LinkedBooksSection } from '@/features/library/components/LinkedBooksSection'
+import type { Book } from '@/features/library/types'
 import { getTodayInTimezone } from '@/features/planning/utils'
 import { CompactSessionList } from '@/features/sessions/components/CompactSessionList'
 import { useGoalSessions } from '@/features/sessions/hooks/useEntitySessions'
@@ -51,6 +54,39 @@ export function GoalDetailPage() {
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [linkedBooks, setLinkedBooks] = useState<Book[]>([])
+  const [isLoadingBooks, setIsLoadingBooks] = useState(Boolean(goalId))
+  const [booksError, setBooksError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!goalId) return
+    let cancelled = false
+
+    async function loadBooks(id: string) {
+      try {
+        const data = await listBooksByGoal(id)
+        if (!cancelled) {
+          setLinkedBooks(data)
+          setBooksError(null)
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setBooksError(
+            err instanceof Error
+              ? err.message
+              : 'Não foi possível carregar os livros vinculados.',
+          )
+        }
+      } finally {
+        if (!cancelled) setIsLoadingBooks(false)
+      }
+    }
+
+    void loadBooks(goalId)
+    return () => {
+      cancelled = true
+    }
+  }, [goalId])
 
   const todayIso = useMemo(
     () => getTodayInTimezone(profile?.timezone),
@@ -608,6 +644,15 @@ export function GoalDetailPage() {
           })}
         </div>
       </section>
+
+      {/* Linked books */}
+      <LinkedBooksSection
+        books={linkedBooks}
+        isLoading={isLoadingBooks}
+        error={booksError}
+        emptyDescription="Quando você vincular livros a este objetivo na sua biblioteca, eles aparecerão aqui."
+        className="border-t border-line pt-8"
+      />
 
       {/* Session history */}
       <section className="flex flex-col gap-4 border-t border-line pt-8">
