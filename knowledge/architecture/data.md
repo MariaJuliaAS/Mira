@@ -8,6 +8,7 @@ Os tipos TypeScript do banco são gerados em `src/types/database.ts` (não edita
 - Store: tabela `public.profiles`
 - Key fields: `id: string` (PK), `full_name: string`, `avatar_path: string | null`, `timezone: string`, `onboarding_completed_at: string | null`, `created_at: string`, `updated_at: string`
 - Relationships: referenciada por `goals.user_id`, `courses.user_id`, `activities.user_id`, `study_sessions.user_id`, `study_goal_history.user_id` e `user_settings.user_id` (1:1).
+- Editável pelo usuário em `/perfil` (`full_name`, `timezone`, `avatar_path` via `src/features/profile/api.ts`; políticas RLS `profiles_select_own` e `profiles_update_own` confirmadas no Supabase).
 
 ### Goal (Objetivo)
 - Store: tabela `public.goals`
@@ -52,7 +53,10 @@ Os tipos TypeScript do banco são gerados em `src/types/database.ts` (não edita
 - `discard_study_session(p_session_id) → boolean`: descarta fisicamente uma sessão ainda não concluída (`in_progress` ou `paused`) (`src/features/sessions/api.ts`).
 - `soft_delete_study_session(p_session_id) → boolean`: realiza exclusão lógica de uma sessão concluída sem alterar o status da atividade vinculada (`src/features/sessions/api.ts`).
 - `reorder_courses(p_course_ids: string[]) → void`: atualiza a ordem (`position`) dos cursos (`src/features/courses/api.ts`).
-- `set_study_goals(p_daily_hours, p_weekly_days, p_weekly_hours) → study_goal_history`: registra novas metas de estudo (declarada em `src/types/database.ts`).
+- `set_study_goals(p_daily_hours, p_weekly_days, p_weekly_hours) → study_goal_history`: registra nova versão das metas de estudo (`src/features/profile/api.ts` via `updateStudyGoals`; declarada em `src/types/database.ts`).
+
+## Account Deletion (Edge Function)
+- `supabase/functions/delete-account/index.ts`: após validar JWT e senha atual, remove objetos dos buckets `avatars` e `course-covers` sob `<userId>/`, exclui registros de `study_sessions`, `activities`, `courses`, `goals`, `study_goal_history`, `user_settings` e `profiles`, e remove o usuário via `auth.admin.deleteUser`.
 
 ## Migrations
 Não há pasta `supabase/migrations/` versionada neste repositório. As alterações de schema e migrations do Postgres são gerenciadas diretamente pelo site/dashboard da Supabase (confirmado pelo usuário).

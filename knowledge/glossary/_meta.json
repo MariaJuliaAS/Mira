@@ -2,10 +2,10 @@
   "area": "glossary",
   "files": {
     "terms.md": {
-      "covers": ["terms", "acronyms", "domain-glossary"],
-      "sources": ["src/types/database.ts", "src/features/onboarding/schemas.ts", "src/features/goals/types.ts", "src/features/courses/types.ts", "src/features/planning/types.ts", "src/features/sessions/types.ts", "src/features/progress/types.ts"],
+      "covers": ["terms", "acronyms", "domain-glossary", "profile-settings", "avatars", "edge-functions"],
+      "sources": ["src/types/database.ts", "src/features/onboarding/schemas.ts", "src/features/goals/types.ts", "src/features/courses/types.ts", "src/features/planning/types.ts", "src/features/sessions/types.ts", "src/features/progress/types.ts", "src/features/profile/types.ts"],
       "source_hash": "e3b0c44298fc",
-      "updated": "2026-12-23"
+      "updated": "2026-12-24"
     }
   }
 }

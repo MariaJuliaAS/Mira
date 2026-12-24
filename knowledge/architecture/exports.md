@@ -1,6 +1,6 @@
 # Exports
 
-A Mira é uma aplicação SPA client-side; ela não expõe rotas HTTP de servidor, gRPC, eventos publicados ou comandos CLI. Sua superfície pública consiste nas rotas de UI definidas em `src/app/router.tsx`.
+A Mira é uma aplicação SPA client-side com uma Edge Function auxiliar no Supabase para exclusão permanente de conta. Sua superfície pública consiste nas rotas de UI definidas em `src/app/router.tsx` e no endpoint HTTP da Edge Function em `supabase/functions/delete-account/index.ts`.
 
 ## UI routes
 | Path | Screen | Guard / Auth |
@@ -21,4 +21,10 @@ A Mira é uma aplicação SPA client-side; ela não expõe rotas HTTP de servido
 | `/sessoes` | `SessionsPage` — resumo, filtros e histórico de sessões de estudo (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/sessoes/:sessionId` | `SessionDetailPage` — detalhes da sessão, impacto nos indicadores semanais, edição e exclusão (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/progresso` | `ProgressPage` — painel de progresso com abas Consistência e evolução e Desempenho e relatórios (`?aba=relatorios`, dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
+| `/perfil` | `ProfileSettingsPage` — tela única de Perfil e configurações (card de resumo de estudos, foto de perfil, informações pessoais, metas de estudo e exclusão permanente de conta, dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `*` | Fallback — redireciona para `/` (`Navigate to="/" replace`) | — |
+
+## Edge Functions
+| Method | Path | Purpose | Auth |
+|---|---|---|---|
+| `POST` | `/functions/v1/delete-account` | Valida senha atual e exclui permanentemente arquivos do Storage (`avatars`, `course-covers`), dados do usuário no Postgres e registro em `auth.users` (`supabase/functions/delete-account/index.ts`) | Bearer JWT + senha atual no corpo JSON (`{ password }`) |

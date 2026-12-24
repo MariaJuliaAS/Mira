@@ -18,3 +18,7 @@
 | Study Session (Sessão de estudo) | Registro cronometrado de estudo em `public.study_sessions` (`src/features/sessions/`), com estados `in_progress`, `paused` e `completed`, controle de pausas, correção manual de tempo (`1..1440` min), métricas (páginas, vídeo, questões, revisão, observações) e vínculo opcional a `Goal`, `Course` e `Activity`. | auto |
 
 | Progress (Progresso) | Módulo `/progresso` (`ProgressPage` em `src/features/progress/`) com abas Consistência e evolução e Desempenho e relatórios, consolidando sessões concluídas, metas históricas (`study_goal_history`) e objetivos em semanas Domingo–Sábado com gráficos Chart.js. | auto |
+
+| Profile & Settings (Perfil e configurações) | Tela única (`/perfil`, `ProfileSettingsPage`) para visualizar resumo de estudos, editar nome/foto/fuso horário, versionar metas de estudo e excluir permanentemente a conta. | auto |
+| Signed Avatar URL | URL temporária assinada (TTL 3600 s) com cache em memória gerada pelo bucket privado `avatars` para exibir a foto de perfil (`src/features/profile/avatar.ts`). | auto |
+| Edge Function (`delete-account`) | Função serverless Deno em `supabase/functions/delete-account/index.ts` responsável pela validação de senha e exclusão permanente da conta. | auto |

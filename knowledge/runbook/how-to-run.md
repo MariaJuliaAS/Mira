@@ -26,4 +26,9 @@ npm run preview
 Nenhum test runner ou suíte de testes automatizados está configurado em `package.json` atualmente.
 
 ## Deploy
-A aplicação ainda não possui deploy ou pipeline de CI/CD configurado (confirmado pelo usuário).
+A aplicação web (SPA) ainda não possui deploy ou pipeline de CI/CD configurado (confirmado pelo usuário).
+
+Para publicar a Edge Function `delete-account` no projeto Supabase vinculado:
+```bash
+npx supabase functions deploy delete-account --remote=<project_ref>
+```

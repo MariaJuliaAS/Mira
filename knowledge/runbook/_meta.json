@@ -2,16 +2,16 @@
   "area": "runbook",
   "files": {
     "how-to-run.md": {
-      "covers": ["build", "dev", "lint", "preview", "deploy", "prerequisites"],
-      "sources": ["package.json", "src/lib/supabase.ts"],
+      "covers": ["build", "dev", "lint", "preview", "deploy", "prerequisites", "edge-functions"],
+      "sources": ["package.json", "src/lib/supabase.ts", "supabase/functions/delete-account/index.ts"],
       "source_hash": "bca60f92be81",
-      "updated": "2026-12-23"
+      "updated": "2026-12-24"
     },
     "examples.md": {
-      "covers": ["onboarding-rpc", "create-goal", "soft-delete-rpc", "supabase-usage", "progress-snapshot"],
-      "sources": ["src/features/onboarding/api.ts", "src/features/goals/api.ts", "src/features/courses/api.ts", "src/features/progress/api.ts"],
+      "covers": ["onboarding-rpc", "create-goal", "soft-delete-rpc", "supabase-usage", "progress-snapshot", "set-study-goals-rpc", "delete-account-edge-function"],
+      "sources": ["src/features/onboarding/api.ts", "src/features/goals/api.ts", "src/features/courses/api.ts", "src/features/progress/api.ts", "src/features/profile/api.ts"],
       "source_hash": "e3b0c44298fc",
-      "updated": "2026-12-23"
+      "updated": "2026-12-24"
     }
   }
 }

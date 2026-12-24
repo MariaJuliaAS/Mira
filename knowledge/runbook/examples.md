@@ -46,3 +46,24 @@ const snapshot = await fetchProgressSnapshot()
 // 3. goals (.is('deleted_at', null))
 ```
 Resultado esperado: retorna `{ sessions, goalHistory, goals }` normalizados para cálculo em memória de consistência, sequência e relatórios em `/progresso`.
+
+
+## Atualizar metas de estudo (`set_study_goals` RPC)
+Chamado por `updateStudyGoals()` em `src/features/profile/api.ts`:
+```ts
+await supabase.rpc('set_study_goals', {
+  p_daily_hours: 2,
+  p_weekly_days: 5,
+  p_weekly_hours: 10,
+})
+```
+Resultado esperado: insere uma nova linha versionada em `study_goal_history` válida a partir da data atual, preservando métricas de semanas anteriores.
+
+## Excluir conta permanentemente (`delete-account` Edge Function)
+Chamado por `deleteAccount()` em `src/features/profile/api.ts`:
+```ts
+await supabase.functions.invoke('delete-account', {
+  body: { password: '<senha_atual>' },
+})
+```
+Resultado esperado: valida a senha atual no servidor, remove arquivos em `avatars` e `course-covers`, apaga dados do usuário no Postgres, exclui o usuário no Supabase Auth e retorna `{ deleted: true }` (ou HTTP `401` com `code: 'invalid_password'` se a senha estiver incorreta).

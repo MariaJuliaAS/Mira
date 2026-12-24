@@ -6,6 +6,9 @@
 | `VITE_SUPABASE_URL` | string (URL) | — | Sim | `src/lib/supabase.ts` — URL do projeto Supabase |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | string | — | Sim (ou `VITE_SUPABASE_ANON_KEY`) | `src/lib/supabase.ts` — chave pública/publishable do cliente Supabase |
 | `VITE_SUPABASE_ANON_KEY` | string | — | Fallback de `VITE_SUPABASE_PUBLISHABLE_KEY` | `src/lib/supabase.ts` — chave anônima alternativa do cliente Supabase |
+| `SUPABASE_URL` | string (URL) | — | Sim (runtime Edge Function) | `supabase/functions/delete-account/index.ts` — injetada automaticamente pelo runtime Supabase |
+| `SUPABASE_ANON_KEY` | string | — | Sim (runtime Edge Function) | `supabase/functions/delete-account/index.ts` — injetada automaticamente pelo runtime Supabase para validar senha atual |
+| `SUPABASE_SERVICE_ROLE_KEY` | string (secret) | — | Sim (runtime Edge Function) | `supabase/functions/delete-account/index.ts` — injetada automaticamente pelo runtime Supabase para limpeza admin |
 
 > Se `VITE_SUPABASE_URL` ou ambas as chaves estiverem ausentes no `.env`, `src/lib/supabase.ts` lança erro na inicialização do módulo.
 
