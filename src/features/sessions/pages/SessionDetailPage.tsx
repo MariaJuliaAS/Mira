@@ -146,6 +146,9 @@ export function SessionDetailPage() {
   const linkedActivity = session.activity_id
     ? lookup.activitiesById.get(session.activity_id)
     : undefined
+  const linkedBook = session.book_id
+    ? lookup.booksById.get(session.book_id)
+    : undefined
 
   const sessionTitle =
     session.content_topic || linkedActivity?.title || 'Sessão livre'
@@ -288,7 +291,7 @@ export function SessionDetailPage() {
               Relacionado a
             </h2>
 
-            {!linkedGoal && !linkedCourse && !linkedActivity ? (
+            {!linkedGoal && !linkedCourse && !linkedActivity && !linkedBook ? (
               <p className="mt-3 text-sm text-ink-muted">
                 Sessão livre — nenhum objetivo, curso ou atividade vinculado.
               </p>
@@ -320,6 +323,23 @@ export function SessionDetailPage() {
                     to={
                       linkedCourse.deleted_at === null
                         ? `/cursos/${linkedCourse.id}`
+                        : null
+                    }
+                  />
+                )}
+                {linkedBook && (
+                  <RelatedRow
+                    icon={<Bookmark className="size-4 stroke-[2]" />}
+                    label="Livro"
+                    title={
+                      linkedBook.author
+                        ? `${linkedBook.title} · ${linkedBook.author}`
+                        : linkedBook.title
+                    }
+                    deleted={linkedBook.deleted_at !== null}
+                    to={
+                      linkedBook.deleted_at === null
+                        ? `/biblioteca/${linkedBook.id}`
                         : null
                     }
                   />

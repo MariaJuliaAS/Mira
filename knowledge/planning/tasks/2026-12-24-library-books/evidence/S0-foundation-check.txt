@@ -1,0 +1,5 @@
+S0 Foundation Check — 2026-12-24
+- SQL `sql/001-library-books.sql`: executed in Supabase SQL Editor (0 rows, no errors).
+- `npx tsc --noEmit`: exit 0.
+- `npx eslint` on S0 files (`router.tsx`, `Sidebar.tsx`, `library/{types,schemas,utils,api}.ts`, `BookCover.tsx`, `LibraryPage.tsx`, `BookDetailPage.tsx`): exit 0 (0 errors, 0 warnings).
+- `supabase/functions/delete-account/index.ts`: updated to remove `book-covers` bucket files and `books` rows.

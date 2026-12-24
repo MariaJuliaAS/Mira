@@ -52,6 +52,7 @@ function buildDefaultValues(session: StudySession): EditSessionFormValues {
     goal_id: session.goal_id ?? '',
     course_id: session.course_id ?? '',
     activity_id: session.activity_id ?? '',
+    book_id: session.book_id ?? '',
   }
 }
 
@@ -117,6 +118,17 @@ export function EditSessionModal({
     [lookup.activitiesList, session.activity_id],
   )
 
+  const bookOptions = useMemo(() => {
+    const statusOrder: Record<string, number> = {
+      reading: 0,
+      want_to_read: 1,
+      finished: 2,
+    }
+    return lookup.booksList
+      .filter((b) => b.deleted_at === null || b.id === session.book_id)
+      .sort((a, b) => (statusOrder[a.status] ?? 3) - (statusOrder[b.status] ?? 3))
+  }, [lookup.booksList, session.book_id])
+
   const parsedQTotal = /^\d+$/.test(watchedQTotal.trim())
     ? Number(watchedQTotal.trim())
     : null
@@ -141,6 +153,7 @@ export function EditSessionModal({
         goal_id: values.goal_id || null,
         course_id: values.course_id || null,
         activity_id: values.activity_id || null,
+        book_id: values.book_id || null,
       })
       onUpdated(updated)
       onClose()
@@ -451,6 +464,33 @@ export function EditSessionModal({
                   <option key={a.id} value={a.id}>
                     {a.title}
                     {a.deleted_at ? ' (excluída)' : ''}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-ink-muted" />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="edit-book-id"
+              className="mb-1.5 block text-xs font-medium text-ink-muted"
+            >
+              Livro
+            </label>
+            <div className="relative">
+              <select
+                id="edit-book-id"
+                {...register('book_id')}
+                className={selectClass}
+              >
+                <option value="">Nenhum</option>
+                {bookOptions.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.title}
+                    {b.status === 'reading' ? ' · Lendo' : ''}
+                    {b.status === 'want_to_read' ? ' · Quero ler' : ''}
+                    {b.deleted_at ? ' (removido)' : ''}
                   </option>
                 ))}
               </select>

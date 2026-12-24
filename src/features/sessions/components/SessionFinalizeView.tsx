@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Check, Minus, Plus } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
@@ -78,6 +78,7 @@ export function SessionFinalizeView({
   } = useForm<FinalizeSessionFormValues>({
     resolver: zodResolver(finalizeSessionSchema),
     defaultValues: {
+      book_id: session.book_id ?? '',
       content_topic: session.content_topic ?? '',
       duration_hours: String(initialParts.hours),
       duration_minutes: String(initialParts.minutes),
@@ -121,12 +122,24 @@ export function SessionFinalizeView({
   const endTimeLabel = formatTimeInTimezone(endedAtIso, timezone)
   const longDateLabel = formatLongDatePt(session.session_date)
 
+  const availableBooks = useMemo(() => {
+    const statusOrder: Record<string, number> = {
+      reading: 0,
+      want_to_read: 1,
+      finished: 2,
+    }
+    return lookup.booksList
+      .filter((b) => b.deleted_at === null || b.id === session.book_id)
+      .sort((a, b) => (statusOrder[a.status] ?? 3) - (statusOrder[b.status] ?? 3))
+  }, [lookup.booksList, session.book_id])
+
   const onSubmit = async (values: FinalizeSessionFormValues) => {
     setSubmitError(null)
     try {
       const metrics = extractParsedMetrics(values)
       const saved = await completeStudySession({
         session_id: session.id,
+        book_id: values.book_id || null,
         ...metrics,
         complete_activity: canCompleteActivity ? values.complete_activity : false,
       })
@@ -313,6 +326,30 @@ export function SessionFinalizeView({
                     {errors.content_topic.message}
                   </p>
                 )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="finalize-book-id"
+                  className="mb-1.5 block text-xs font-medium text-ink-muted"
+                >
+                  Livro vinculado · opcional
+                </label>
+                <select
+                  id="finalize-book-id"
+                  {...register('book_id')}
+                  className={inputBaseClass}
+                >
+                  <option value="">Nenhum livro</option>
+                  {availableBooks.map((book) => (
+                    <option key={book.id} value={book.id}>
+                      {book.title}
+                      {book.status === 'reading' ? ' · Lendo' : ''}
+                      {book.status === 'want_to_read' ? ' · Quero ler' : ''}
+                      {book.deleted_at ? ' (removido)' : ''}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

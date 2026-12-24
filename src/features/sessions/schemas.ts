@@ -153,6 +153,7 @@ function validateSessionMetrics(
 
 export const finalizeSessionSchema = sessionMetricsBaseSchema
   .extend({
+    book_id: z.string(),
     complete_activity: z.boolean(),
   })
   .superRefine(validateSessionMetrics)
@@ -164,6 +165,7 @@ export const editSessionSchema = sessionMetricsBaseSchema
     goal_id: z.string(),
     course_id: z.string(),
     activity_id: z.string(),
+    book_id: z.string(),
   })
   .superRefine(validateSessionMetrics)
 

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   ArrowUpRight,
   Check,
@@ -10,6 +10,9 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { cn } from 'cn'
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { useGoal } from '@/features/goals/hooks/useGoal'
+import { listBooksByCourse } from '@/features/library/api'
+import { LinkedBooksSection } from '@/features/library/components/LinkedBooksSection'
+import type { Book } from '@/features/library/types'
 import { CompactSessionList } from '@/features/sessions/components/CompactSessionList'
 import { useCourseSessions } from '@/features/sessions/hooks/useEntitySessions'
 import {
@@ -44,6 +47,39 @@ export function CourseDetailPage() {
   const [isUpdatingLessons, setIsUpdatingLessons] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [isDeleteOpen, setIsDeleteOpen] = useState(false)
+  const [linkedBooks, setLinkedBooks] = useState<Book[]>([])
+  const [isLoadingBooks, setIsLoadingBooks] = useState(Boolean(courseId))
+  const [booksError, setBooksError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (!courseId) return
+    let cancelled = false
+
+    async function loadBooks(id: string) {
+      try {
+        const data = await listBooksByCourse(id)
+        if (!cancelled) {
+          setLinkedBooks(data)
+          setBooksError(null)
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setBooksError(
+            err instanceof Error
+              ? err.message
+              : 'Não foi possível carregar os livros vinculados.',
+          )
+        }
+      } finally {
+        if (!cancelled) setIsLoadingBooks(false)
+      }
+    }
+
+    void loadBooks(courseId)
+    return () => {
+      cancelled = true
+    }
+  }, [courseId])
 
   const handleAdjustLessons = async (delta: number) => {
     if (!course) return
@@ -386,6 +422,14 @@ export function CourseDetailPage() {
           <span className="text-xs text-ink-muted">corretas de resolvidas</span>
         </div>
       </section>
+
+      {/* Livros vinculados ao curso */}
+      <LinkedBooksSection
+        books={linkedBooks}
+        isLoading={isLoadingBooks}
+        error={booksError}
+        emptyDescription="Quando você vincular livros a este curso na sua biblioteca, eles aparecerão aqui."
+      />
 
       {/* Histórico de sessões do curso */}
       <section className="flex flex-col gap-4">

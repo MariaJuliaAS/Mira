@@ -1,7 +1,7 @@
 {
   "area": "planning",
   "schema_version": 1,
-  "generated_at": "2026-12-24T12:58:00Z",
+  "generated_at": "2026-12-24T15:00:00Z",
   "tasks": {
     "2026-12-21-study-planning": {
       "title": "Planejamento de Estudos (Fase 5)",
@@ -45,6 +45,23 @@
         "slices/S1-profile-summary-and-personal-info.md",
         "slices/S2-study-goals-editing.md",
         "slices/S3-account-deletion.md"
+      ],
+      "updated": "2026-12-24"
+    },
+    "2026-12-24-library-books": {
+      "title": "Minha Biblioteca",
+      "status": "building",
+      "covers": ["library", "books", "reading-progress", "sessions-integration", "goals-courses-links", "progress-reading"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-atomic-session-book-sync-rpcs.md",
+        "adr/002-dedicated-book-covers-bucket.md",
+        "slices/S0-library-foundation.md",
+        "slices/S1-library-pages-and-crud.md",
+        "slices/S2-goal-course-linked-books.md",
+        "slices/S3-sessions-book-integration.md",
+        "slices/S4-progress-reading-evolution.md"
       ],
       "updated": "2026-12-24"
     }

@@ -18,6 +18,8 @@ const EMPTY_LOOKUP: SessionEntityLookup = {
   goalsList: [],
   coursesList: [],
   activitiesList: [],
+  booksById: new Map(),
+  booksList: [],
 }
 
 export function useSessionsData() {

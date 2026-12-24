@@ -82,6 +82,7 @@ async function deleteUserRows(
   const userOwnedTables = [
     'study_sessions',
     'activities',
+    'books',
     'courses',
     'goals',
     'study_goal_history',
@@ -198,6 +199,7 @@ Deno.serve(async (req: Request) => {
   try {
     await removeUserBucketFiles(adminClient, 'avatars', user.id)
     await removeUserBucketFiles(adminClient, 'course-covers', user.id)
+    await removeUserBucketFiles(adminClient, 'book-covers', user.id)
     await deleteUserRows(adminClient, user.id)
 
     const { error: deleteUserError } = await adminClient.auth.admin.deleteUser(user.id)

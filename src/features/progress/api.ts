@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import type {
+  ProgressFinishedBook,
   ProgressGoal,
   ProgressSession,
   ProgressSnapshot,
@@ -13,6 +14,7 @@ const GOAL_HISTORY_COLUMNS =
   'id, valid_from, daily_hours_goal, weekly_days_goal, weekly_hours_goal'
 
 const PROGRESS_GOAL_COLUMNS = 'id, title, status'
+const FINISHED_BOOK_COLUMNS = 'id, title, finished_at'
 
 const PAGE_SIZE = 1000
 const VALID_GOAL_STATUSES = ['active', 'paused', 'completed', 'archived'] as const
@@ -118,12 +120,39 @@ async function listProgressGoals(): Promise<ProgressGoal[]> {
   }))
 }
 
+async function listFinishedBooks(): Promise<ProgressFinishedBook[]> {
+  const { data, error } = await supabase
+    .from('books')
+    .select(FINISHED_BOOK_COLUMNS)
+    .eq('status', 'finished')
+    .is('deleted_at', null)
+    .not('finished_at', 'is', null)
+    .order('finished_at', { ascending: true })
+
+  if (error) {
+    throw new Error(
+      getProgressErrorMessage(error, 'Não foi possível carregar seus livros concluídos.'),
+    )
+  }
+
+  return (data ?? [])
+    .filter((row): row is { id: string; title: string; finished_at: string } =>
+      Boolean(row.finished_at),
+    )
+    .map((row) => ({
+      id: row.id,
+      title: row.title,
+      finished_at: row.finished_at,
+    }))
+}
+
 export async function fetchProgressSnapshot(): Promise<ProgressSnapshot> {
-  const [sessions, goalHistory, goals] = await Promise.all([
+  const [sessions, goalHistory, goals, finishedBooks] = await Promise.all([
     listAllCompletedSessions(),
     listGoalHistory(),
     listProgressGoals(),
+    listFinishedBooks(),
   ])
 
-  return { sessions, goalHistory, goals }
+  return { sessions, goalHistory, goals, finishedBooks }
 }

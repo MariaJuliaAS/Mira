@@ -4,6 +4,7 @@ import type {
   CompleteStudySessionInput,
   CurrentStudyGoals,
   SessionActivityRef,
+  SessionBookRef,
   SessionCourseRef,
   SessionEntityLookup,
   SessionGoalRef,
@@ -16,7 +17,7 @@ import type {
 } from './types'
 
 const STUDY_SESSION_COLUMNS =
-  'id, user_id, goal_id, course_id, activity_id, content_topic, status, source, session_date, started_at, ended_at, paused_at, paused_seconds, pause_count, tracked_seconds, duration_minutes, pages_read, video_minutes, questions_total, questions_correct, is_review, notes, deleted_at, created_at, updated_at'
+  'id, user_id, goal_id, course_id, activity_id, book_id, content_topic, status, source, session_date, started_at, ended_at, paused_at, paused_seconds, pause_count, tracked_seconds, duration_minutes, pages_read, video_minutes, questions_total, questions_correct, is_review, notes, deleted_at, created_at, updated_at'
 
 const ACTIVITY_COLUMNS =
   'id, user_id, goal_id, course_id, title, activity_type, priority, scheduled_date, start_time, estimated_minutes, description, status, rescheduled_count, last_rescheduled_at, completed_at, cancelled_at, deleted_at, created_at, updated_at'
@@ -258,7 +259,7 @@ export async function listOpenActivitiesForSession(): Promise<Activity[]> {
 }
 
 export async function listSessionReferenceEntities(): Promise<SessionEntityLookup> {
-  const [goalsRes, coursesRes, activitiesRes] = await Promise.all([
+  const [goalsRes, coursesRes, activitiesRes, booksRes] = await Promise.all([
     supabase
       .from('goals')
       .select('id, title, status, deleted_at')
@@ -271,6 +272,10 @@ export async function listSessionReferenceEntities(): Promise<SessionEntityLooku
       .from('activities')
       .select('id, title, activity_type, goal_id, course_id, status, deleted_at')
       .order('scheduled_date', { ascending: false }),
+    supabase
+      .from('books')
+      .select('id, title, author, status, goal_id, course_id, current_page, total_pages, deleted_at')
+      .order('updated_at', { ascending: false }),
   ])
 
   const goalsList: SessionGoalRef[] = goalsRes.data ?? []
@@ -281,14 +286,17 @@ export async function listSessionReferenceEntities(): Promise<SessionEntityLooku
       ? row.activity_type
       : 'other') as ActivityType,
   }))
+  const booksList: SessionBookRef[] = booksRes.data ?? []
 
   return {
     goalsById: new Map(goalsList.map((g) => [g.id, g])),
     coursesById: new Map(coursesList.map((c) => [c.id, c])),
     activitiesById: new Map(activitiesList.map((a) => [a.id, a])),
+    booksById: new Map(booksList.map((b) => [b.id, b])),
     goalsList,
     coursesList,
     activitiesList,
+    booksList,
   }
 }
 
@@ -299,6 +307,7 @@ export async function startStudySession(
     p_goal_id: input.goal_id || undefined,
     p_course_id: input.course_id || undefined,
     p_activity_id: input.activity_id || undefined,
+    p_book_id: input.book_id || undefined,
     p_content_topic: input.content_topic?.trim() || undefined,
     p_session_date: input.session_date || undefined,
   })
@@ -346,6 +355,7 @@ export async function completeStudySession(
   const { data, error } = await supabase.rpc('complete_study_session', {
     p_session_id: input.session_id,
     p_duration_minutes: input.duration_minutes,
+    p_book_id: input.book_id ?? undefined,
     p_content_topic: input.content_topic ?? undefined,
     p_pages_read: input.pages_read ?? undefined,
     p_video_minutes: input.video_minutes ?? undefined,
@@ -383,24 +393,21 @@ export async function updateStudySession(
   sessionId: string,
   input: UpdateStudySessionInput,
 ): Promise<StudySession> {
-  const { data, error } = await supabase
-    .from('study_sessions')
-    .update({
-      goal_id: input.goal_id || null,
-      course_id: input.course_id || null,
-      activity_id: input.activity_id || null,
-      content_topic: input.content_topic?.trim() || null,
-      duration_minutes: input.duration_minutes,
-      pages_read: input.pages_read ?? null,
-      video_minutes: input.video_minutes ?? null,
-      questions_total: input.questions_total ?? null,
-      questions_correct: input.questions_correct ?? null,
-      is_review: input.is_review,
-      notes: input.notes?.trim() || null,
-    })
-    .eq('id', sessionId)
-    .select(STUDY_SESSION_COLUMNS)
-    .single()
+  const { data, error } = await supabase.rpc('update_study_session', {
+    p_session_id: sessionId,
+    p_goal_id: input.goal_id || undefined,
+    p_course_id: input.course_id || undefined,
+    p_activity_id: input.activity_id || undefined,
+    p_book_id: input.book_id || undefined,
+    p_content_topic: input.content_topic?.trim() || undefined,
+    p_duration_minutes: input.duration_minutes,
+    p_pages_read: input.pages_read ?? undefined,
+    p_video_minutes: input.video_minutes ?? undefined,
+    p_questions_total: input.questions_total ?? undefined,
+    p_questions_correct: input.questions_correct ?? undefined,
+    p_is_review: input.is_review,
+    p_notes: input.notes?.trim() || undefined,
+  })
 
   if (error) {
     throw new Error(

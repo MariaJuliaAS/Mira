@@ -8,6 +8,7 @@ const EMPTY_SNAPSHOT: ProgressSnapshot = {
   sessions: [],
   goalHistory: [],
   goals: [],
+  finishedBooks: [],
 }
 
 export function useProgressData() {

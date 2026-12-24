@@ -4,6 +4,7 @@ import { cn } from 'cn'
 import type {
   CalendarDayCell,
   HoursEvolutionMode,
+  ProgressFinishedBook,
   ProgressSession,
   StudyGoalHistoryEntry,
 } from '../types'
@@ -11,13 +12,15 @@ import { WEEKDAYS_SHORT_UPPER_PT } from '@/lib/date'
 import {
   computeConsistencyViewModel,
   computeHoursEvolution,
+  computeReadingEvolution,
   formatMinutesLabel,
 } from '../utils/progress'
-import { HoursEvolutionBarChart } from './ProgressCharts'
+import { HoursEvolutionBarChart, ReadingEvolutionBarChart } from './ProgressCharts'
 
 interface ConsistencyTabProps {
   sessions: ProgressSession[]
   goalHistory: StudyGoalHistoryEntry[]
+  finishedBooks: ProgressFinishedBook[]
   todayIso: string
   selectedYear: number
   selectedMonth: number
@@ -36,6 +39,7 @@ function getDayCellClasses(cell: CalendarDayCell): string {
 export function ConsistencyTab({
   sessions,
   goalHistory,
+  finishedBooks,
   todayIso,
   selectedYear,
   selectedMonth,
@@ -52,6 +56,11 @@ export function ConsistencyTab({
   const evolution = useMemo(
     () => computeHoursEvolution(sessions, goalHistory, todayIso, evolutionMode),
     [sessions, goalHistory, todayIso, evolutionMode],
+  )
+
+  const readingEvolution = useMemo(
+    () => computeReadingEvolution(sessions, finishedBooks, todayIso, evolutionMode),
+    [sessions, finishedBooks, todayIso, evolutionMode],
   )
 
   return (
@@ -374,6 +383,39 @@ export function ConsistencyTab({
         </div>
 
         <HoursEvolutionBarChart points={evolution.points} />
+      </section>
+
+      {/* Evolução da leitura */}
+      <section className="flex flex-col gap-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-heading text-2xl leading-[30px] font-extrabold tracking-[-0.03em] text-foreground">
+              Evolução da leitura
+            </h2>
+            <p className="mt-1 text-sm text-ink-muted tabular-nums">
+              <strong className="font-semibold text-foreground">
+                {readingEvolution.totalPagesRead}
+              </strong>{' '}
+              {readingEvolution.totalPagesRead === 1 ? 'página lida' : 'páginas lidas'} no período
+              {' · '}
+              <strong className="font-semibold text-foreground">
+                {readingEvolution.finishedBooksCount}
+              </strong>{' '}
+              {readingEvolution.finishedBooksCount === 1
+                ? 'livro concluído'
+                : 'livros concluídos'}
+            </p>
+          </div>
+        </div>
+
+        {readingEvolution.totalPagesRead === 0 && readingEvolution.finishedBooksCount === 0 ? (
+          <p className="rounded-2xl bg-sand-100 px-5 py-6 text-center text-sm text-ink-muted">
+            Nenhuma página lida ou livro concluído neste período ainda. Registre páginas lidas nas
+            suas sessões de estudo ou conclua um livro na biblioteca para acompanhar sua evolução.
+          </p>
+        ) : (
+          <ReadingEvolutionBarChart points={readingEvolution.points} />
+        )}
       </section>
     </div>
   )

@@ -24,3 +24,7 @@
 | Edge Function (`delete-account`) | Função serverless Deno em `supabase/functions/delete-account/index.ts` responsável pela validação de senha e exclusão permanente da conta. | auto |
 
 | Date & Duration Formatters | Formatadores `pt-BR` cacheados via `Intl.DateTimeFormat` (`timeZone: 'UTC'`) e `formatDurationMinutes` centralizados em `src/lib/date.ts` e compartilhados entre as features. | auto |
+
+| Book (Livro) | Livro cadastrado em `public.books` (`src/features/library/`), organizado em estantes (`want_to_read`, `reading`, `finished`), com progresso por páginas, avaliação (1–5 estrelas), anotações, capa e vínculo opcional a `Goal`, `Course` e `StudySession`. | auto |
+| Library (Minha biblioteca) | Módulo `/biblioteca` e `/biblioteca/:bookId` (`LibraryPage`, `BookDetailPage`) para organizar leituras em estantes visuais, acompanhar páginas lidas e integrar com sessões de estudo e evolução da leitura em `/progresso`. | auto |
+| Book Covers Bucket (`book-covers`) | Bucket privado do Supabase Storage (2 MB; JPG/PNG/WebP; 4 políticas RLS em `<userId>/*`) para armazenar capas de livros com URLs assinadas (TTL 3600 s). | auto |
