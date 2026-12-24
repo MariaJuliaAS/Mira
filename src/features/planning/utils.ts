@@ -376,10 +376,10 @@ export function getDisplayActivityStatus(
 ): DisplayActivityStatus {
   if (activity.status === 'completed') return 'completed'
   if (activity.status === 'cancelled') return 'cancelled'
+  if (activity.rescheduled_count > 0) return 'rescheduled'
   if (activity.scheduled_date < todayIso) return 'overdue'
   if (activity.scheduled_date === todayIso) return 'pending_today'
   if (activity.status === 'in_progress') return 'in_progress'
-  if (activity.rescheduled_count > 0) return 'rescheduled'
   return 'planned'
 }
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   Bookmark,
@@ -62,6 +62,7 @@ export function ActivityDetailModal({
   onDelete,
 }: ActivityDetailModalProps) {
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     if (!open) return
@@ -74,6 +75,21 @@ export function ActivityDetailModal({
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [open, onClose])
+
+  const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 640
+
+  useLayoutEffect(() => {
+    if (!open || !isDesktop || !anchorRect || !dialogRef.current) return
+    const el = dialogRef.current
+    const vh = window.innerHeight
+    const rect = el.getBoundingClientRect()
+    let nextTop = anchorRect.top - 12
+    if (nextTop + rect.height > vh - VIEWPORT_PADDING) {
+      nextTop = vh - rect.height - VIEWPORT_PADDING
+    }
+    nextTop = Math.max(VIEWPORT_PADDING, nextTop)
+    el.style.top = `${nextTop}px`
+  }, [open, isDesktop, anchorRect, activity?.id, confirmDelete])
 
   if (!open || !activity) return null
 
@@ -94,13 +110,12 @@ export function ActivityDetailModal({
   }
 
   // Posicionamento flutuante ao lado da atividade clicada (desktop >= 640px)
-  const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 640
   let floatingStyle: React.CSSProperties | undefined
 
   if (isDesktop && anchorRect) {
     const vw = window.innerWidth
     const vh = window.innerHeight
-    const estimatedHeight = 360
+    const estimatedHeight = 480
 
     // Tenta posicionar à direita; se não couber, posiciona à esquerda
     let left = anchorRect.right + ANCHOR_GAP
@@ -123,6 +138,7 @@ export function ActivityDetailModal({
       top: `${top}px`,
       left: `${left}px`,
       width: `${POPOVER_WIDTH}px`,
+      maxHeight: `${vh - VIEWPORT_PADDING * 2}px`,
     }
   }
 
@@ -139,6 +155,7 @@ export function ActivityDetailModal({
       }}
     >
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="activity-detail-title"
@@ -209,17 +226,21 @@ export function ActivityDetailModal({
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <ActivityStatusBadge status={displayStatus} />
-          {activity.rescheduled_count > 0 && displayStatus !== 'rescheduled' && (
-            <span className="inline-flex h-[26px] items-center rounded-full bg-sand-100 px-3 text-xs font-semibold text-ink-muted">
-              Reagendada
-            </span>
-          )}
-        </div>
+        {(displayStatus === 'completed' ||
+          displayStatus === 'rescheduled' ||
+          activity.rescheduled_count > 0) && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <ActivityStatusBadge status={displayStatus} />
+            {activity.rescheduled_count > 0 && displayStatus !== 'rescheduled' && (
+              <span className="inline-flex h-[26px] items-center rounded-full bg-sand-100 px-3 text-xs font-semibold text-ink-muted">
+                Reagendada
+              </span>
+            )}
+          </div>
+        )}
 
         {activity.description && (
-          <p className="mt-3 rounded-[12px] bg-cream px-3.5 py-2.5 text-xs leading-5 text-ink-muted">
+          <p className="mt-3 max-h-36 overflow-y-auto rounded-[12px] bg-cream px-3.5 py-2.5 text-xs leading-5 break-words whitespace-pre-wrap text-ink-muted">
             {activity.description}
           </p>
         )}

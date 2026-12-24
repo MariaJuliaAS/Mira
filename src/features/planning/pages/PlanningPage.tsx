@@ -44,13 +44,8 @@ import {
 } from '../utils'
 
 const STATUS_FILTER_OPTIONS: { value: DisplayActivityStatus; label: string }[] = [
-  { value: 'overdue', label: 'Atrasada' },
-  { value: 'pending_today', label: 'Pendente (hoje)' },
-  { value: 'planned', label: 'Planejada' },
-  { value: 'in_progress', label: 'Em andamento' },
-  { value: 'rescheduled', label: 'Reagendada' },
   { value: 'completed', label: 'Concluída' },
-  { value: 'cancelled', label: 'Cancelada' },
+  { value: 'rescheduled', label: 'Reagendada' },
 ]
 
 const selectClass =
