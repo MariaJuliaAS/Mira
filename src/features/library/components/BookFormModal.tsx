@@ -3,6 +3,7 @@ import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Trash2, X } from 'lucide-react'
 import { cn } from 'cn'
+import { Modal } from '@/components/ui/modal'
 import { useCourses } from '@/features/courses/hooks/useCourses'
 import { useGoals } from '@/features/goals/hooks/useGoals'
 import { createBook, updateBook } from '../api'
@@ -81,7 +82,9 @@ export function BookFormModal({
     }
   }, [coverPreviewUrl])
 
-  if (!open) return null
+  const handleClose = () => {
+    if (!isSubmitting) onClose()
+  }
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -137,26 +140,33 @@ export function BookFormModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-sand-300/85 p-4 backdrop-blur-[2px]">
-      <div className="my-8 w-full max-w-[540px] rounded-[28px] bg-white p-7 shadow-modal">
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-semibold tracking-[0.08em] text-ink-muted uppercase">
-              Minha biblioteca
-            </p>
-            <h2 className="mt-1 font-heading text-[28px] leading-8 font-extrabold tracking-[-0.03em] text-foreground">
-              {isEditing ? 'Editar livro' : 'Adicionar livro'}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Fechar modal"
-            className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-sand-100 text-ink-muted transition-colors hover:bg-sand-200 hover:text-foreground"
+    <Modal
+      open={open}
+      onClose={handleClose}
+      ariaLabelledBy="book-form-title"
+      className="max-w-[540px] p-7"
+    >
+      <div className="mb-6 flex items-start justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold tracking-[0.08em] text-ink-muted uppercase">
+            Minha biblioteca
+          </p>
+          <h2
+            id="book-form-title"
+            className="mt-1 font-heading text-[28px] leading-8 font-extrabold tracking-[-0.03em] text-foreground"
           >
-            <X className="size-4" />
-          </button>
+            {isEditing ? 'Editar livro' : 'Adicionar livro'}
+          </h2>
         </div>
+        <button
+          type="button"
+          onClick={handleClose}
+          aria-label="Fechar modal"
+          className="flex size-9 cursor-pointer items-center justify-center rounded-full bg-sand-100 text-ink-muted transition-colors hover:bg-sand-200 hover:text-foreground"
+        >
+          <X className="size-4" />
+        </button>
+      </div>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
@@ -400,7 +410,7 @@ export function BookFormModal({
           <div className="flex items-center justify-end gap-3 border-t border-line pt-5">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               disabled={isSubmitting}
               className="h-11 cursor-pointer rounded-full border border-border bg-white px-5 text-sm font-semibold text-foreground transition-colors hover:bg-sand-100"
             >
@@ -415,7 +425,6 @@ export function BookFormModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+    </Modal>
   )
 }

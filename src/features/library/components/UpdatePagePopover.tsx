@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { BookmarkCheck } from 'lucide-react'
 import { updateBookPage } from '../api'
 import type { Book } from '../types'
@@ -20,6 +20,35 @@ export function UpdatePagePopover({
   const [pageInput, setPageInput] = useState(String(book.current_page))
   const [isSaving, setIsSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const containerRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (!open) return
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !isSaving) {
+        setOpen(false)
+      }
+    }
+
+    const handleMouseDown = (event: MouseEvent) => {
+      if (
+        !isSaving &&
+        containerRef.current &&
+        !containerRef.current.contains(event.target as Node)
+      ) {
+        setOpen(false)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('mousedown', handleMouseDown)
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('mousedown', handleMouseDown)
+    }
+  }, [open, isSaving])
 
   const handleOpen = () => {
     setPageInput(String(book.current_page))
@@ -57,7 +86,7 @@ export function UpdatePagePopover({
   }
 
   return (
-    <div className="relative inline-block">
+    <div ref={containerRef} className="relative inline-block">
       <button
         type="button"
         onClick={handleOpen}
