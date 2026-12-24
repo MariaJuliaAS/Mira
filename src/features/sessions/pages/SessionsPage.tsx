@@ -377,7 +377,7 @@ export function SessionsPage() {
             <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-ink-muted" />
           </div>
 
-          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-white px-4 text-xs font-medium text-foreground transition-colors hover:border-border-strong">
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-3 text-xs font-medium text-foreground transition-colors hover:bg-sand-100/70">
             <input
               type="checkbox"
               checked={onlyReviews}

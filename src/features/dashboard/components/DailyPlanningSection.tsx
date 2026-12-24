@@ -26,7 +26,7 @@ export function DailyPlanningSection({
 
         <Link
           to="/planejamento"
-          className="text-[13px] leading-4 font-semibold text-ink-muted underline underline-offset-2 transition-colors hover:text-foreground"
+          className="text-[13px] leading-4 font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-foreground hover:underline"
         >
           Ver planejamento completo
         </Link>

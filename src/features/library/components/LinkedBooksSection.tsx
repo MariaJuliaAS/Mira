@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from 'cn'
 import type { Book } from '../types'
@@ -9,6 +10,7 @@ interface LinkedBooksSectionProps {
   isLoading?: boolean
   error?: string | null
   emptyDescription?: string
+  initialLimit?: number
   className?: string
 }
 
@@ -17,8 +19,11 @@ export function LinkedBooksSection({
   isLoading = false,
   error = null,
   emptyDescription = 'Quando você vincular livros na sua biblioteca, eles aparecerão aqui.',
+  initialLimit = 6,
   className,
 }: LinkedBooksSectionProps) {
+  const [showAll, setShowAll] = useState(false)
+  const visibleBooks = showAll ? books : books.slice(0, initialLimit)
   return (
     <section className={cn('flex flex-col gap-4', className)}>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -64,7 +69,7 @@ export function LinkedBooksSection({
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {books.map((book) => {
+          {visibleBooks.map((book) => {
             const statusStyle = BOOK_STATUS_CONFIG[book.status]
             const percent = getBookProgressPercent(book)
 
@@ -140,6 +145,16 @@ export function LinkedBooksSection({
             )
           })}
         </div>
+      )}
+
+      {!isLoading && !error && books.length > initialLimit && (
+        <button
+          type="button"
+          onClick={() => setShowAll((prev) => !prev)}
+          className="inline-flex h-9 cursor-pointer items-center self-start rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground transition-colors hover:bg-sand-100/70"
+        >
+          {showAll ? 'Mostrar menos' : `Ver todos (${books.length})`}
+        </button>
       )}
     </section>
   )

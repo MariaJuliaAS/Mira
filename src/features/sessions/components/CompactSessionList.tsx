@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { StudySession } from '../types'
@@ -12,16 +13,22 @@ interface CompactSessionListProps {
   sessions: StudySession[]
   timezone?: string | null
   courseTitleById?: Map<string, string>
+  initialLimit?: number
 }
 
 export function CompactSessionList({
   sessions,
   timezone,
   courseTitleById,
+  initialLimit = 5,
 }: CompactSessionListProps) {
+  const [showAll, setShowAll] = useState(false)
+  const visibleSessions = showAll ? sessions : sessions.slice(0, initialLimit)
+
   return (
-    <div className="divide-y divide-line overflow-hidden rounded-[20px] border border-border bg-white">
-      {sessions.map((session) => {
+    <div className="flex flex-col gap-3">
+      <div className="divide-y divide-line overflow-hidden rounded-[20px] border border-border bg-white">
+        {visibleSessions.map((session) => {
         const title = session.content_topic || 'Sessão de estudo'
         const courseTitle =
           session.course_id && courseTitleById
@@ -96,6 +103,17 @@ export function CompactSessionList({
           </Link>
         )
       })}
+      </div>
+
+      {sessions.length > initialLimit && (
+        <button
+          type="button"
+          onClick={() => setShowAll((prev) => !prev)}
+          className="inline-flex h-9 cursor-pointer items-center self-start rounded-full border border-border bg-white px-4 text-xs font-semibold text-foreground transition-colors hover:bg-sand-100/70"
+        >
+          {showAll ? 'Mostrar menos' : `Ver todas (${sessions.length})`}
+        </button>
+      )}
     </div>
   )
 }

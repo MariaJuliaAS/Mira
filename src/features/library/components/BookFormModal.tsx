@@ -40,15 +40,34 @@ export function BookFormModal({
   const [removeCover, setRemoveCover] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
+  const getFormValues = (): BookFormValues => ({
+    title: book?.title ?? '',
+    author: book?.author ?? '',
+    status: book?.status ?? 'want_to_read',
+    total_pages: book?.total_pages != null ? String(book.total_pages) : '',
+    cover_color: book?.cover_color || BOOK_COVER_THEMES[0].bg,
+    description: book?.description ?? '',
+    goal_id: book?.goal_id ?? defaultGoalId ?? '',
+    course_id: book?.course_id ?? defaultCourseId ?? '',
+    started_at: book?.started_at ?? '',
+    finished_at: book?.finished_at ?? '',
+  })
+
   const {
     register,
     handleSubmit,
     setValue,
+    reset,
     control,
     formState: { errors, isSubmitting },
   } = useForm<BookFormValues>({
     resolver: zodResolver(bookFormSchema),
-    defaultValues: {
+    defaultValues: getFormValues(),
+  })
+
+  useEffect(() => {
+    if (!open) return
+    reset({
       title: book?.title ?? '',
       author: book?.author ?? '',
       status: book?.status ?? 'want_to_read',
@@ -59,8 +78,8 @@ export function BookFormModal({
       course_id: book?.course_id ?? defaultCourseId ?? '',
       started_at: book?.started_at ?? '',
       finished_at: book?.finished_at ?? '',
-    },
-  })
+    })
+  }, [open, book, defaultGoalId, defaultCourseId, reset])
 
   const watchedStatus = useWatch({ control, name: 'status' })
   const watchedCoverColor = useWatch({ control, name: 'cover_color' })
@@ -82,8 +101,24 @@ export function BookFormModal({
     }
   }, [coverPreviewUrl])
 
+  const resetLocalMediaAndError = () => {
+    if (coverPreviewUrl && coverPreviewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(coverPreviewUrl)
+    }
+    setCoverFile(null)
+    setCoverPreviewUrl(book?.signedCoverUrl ?? null)
+    setRemoveCover(false)
+    setSubmitError(null)
+  }
+
   const handleClose = () => {
-    if (!isSubmitting) onClose()
+    if (!isSubmitting) {
+      resetLocalMediaAndError()
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''
+      }
+      onClose()
+    }
   }
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -130,6 +165,8 @@ export function BookFormModal({
         ? await updateBook(book.id, book, { ...payload, removeCover })
         : await createBook(payload)
 
+      reset(getFormValues())
+      resetLocalMediaAndError()
       onSaved(saved)
       onClose()
     } catch (err) {

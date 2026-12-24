@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Bookmark, Library } from 'lucide-react'
+import { ArrowRight, Bookmark, Library } from 'lucide-react'
 import { cn } from 'cn'
 import type { DashboardBookItem, DashboardCourseItem } from '../types'
 
@@ -27,7 +27,7 @@ export function CoursesAndBooksSection({
           </h2>
           <Link
             to="/cursos"
-            className="text-[13px] leading-4 font-semibold text-ink-muted underline underline-offset-2 transition-colors hover:text-foreground"
+            className="text-[13px] leading-4 font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-foreground hover:underline"
           >
             Ver todos
           </Link>
@@ -58,7 +58,7 @@ export function CoursesAndBooksSection({
                 key={course.id}
                 to={`/cursos/${course.id}`}
                 className={cn(
-                  'flex flex-col gap-3 transition-colors hover:bg-cream/50',
+                  'group flex flex-col gap-3 transition-colors hover:bg-cream/50',
                   idx === 0 ? 'pt-1.5 pb-[22px]' : 'py-[22px]',
                 )}
               >
@@ -89,7 +89,13 @@ export function CoursesAndBooksSection({
                   </div>
                 )}
 
-                <p className="text-xs leading-4 font-medium text-ink-muted">{lessonsLabel}</p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs leading-4 font-medium text-ink-muted">{lessonsLabel}</p>
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-ink-subtle transition-all group-hover:translate-x-0.5 group-hover:text-foreground"
+                  />
+                </div>
               </Link>
             ))}
           </div>
@@ -104,7 +110,7 @@ export function CoursesAndBooksSection({
           </h2>
           <Link
             to="/biblioteca"
-            className="text-[13px] leading-4 font-semibold text-ink-muted underline underline-offset-2 transition-colors hover:text-foreground"
+            className="text-[13px] leading-4 font-semibold text-ink-muted underline-offset-2 transition-colors hover:text-foreground hover:underline"
           >
             Ver todos
           </Link>
@@ -136,7 +142,7 @@ export function CoursesAndBooksSection({
                 key={book.id}
                 to={`/biblioteca/${book.id}`}
                 className={cn(
-                  'flex flex-col gap-3 transition-colors hover:bg-cream/50',
+                  'group flex flex-col gap-3 transition-colors hover:bg-cream/50',
                   idx === 0 ? 'pt-1.5 pb-[22px]' : 'py-[22px]',
                 )}
               >
@@ -167,7 +173,13 @@ export function CoursesAndBooksSection({
                   </div>
                 )}
 
-                <p className="text-xs leading-4 font-medium text-ink-muted">{pagesLabel}</p>
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs leading-4 font-medium text-ink-muted">{pagesLabel}</p>
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-ink-subtle transition-all group-hover:translate-x-0.5 group-hover:text-foreground"
+                  />
+                </div>
               </Link>
             ))}
           </div>
