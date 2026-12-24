@@ -1,7 +1,7 @@
 {
   "service": "mira",
   "summary": "Plataforma web (React + Vite + Supabase) para organização, planejamento e acompanhamento de estudos, objetivos e cursos.",
-  "generated_at": "2026-12-24T15:36:00Z",
+  "generated_at": "2026-12-24T18:23:00Z",
   "schema_version": 1,
   "areas": {
     "architecture": {
