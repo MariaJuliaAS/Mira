@@ -1,19 +1,5 @@
+import { formatMonthShortPt } from '@/lib/date'
 import type { GoalStatus, GoalTab } from './types'
-
-const MONTHS_PT = [
-  'jan',
-  'fev',
-  'mar',
-  'abr',
-  'mai',
-  'jun',
-  'jul',
-  'ago',
-  'set',
-  'out',
-  'nov',
-  'dez',
-]
 
 export const GOAL_STATUS_CONFIG: Record<
   GoalStatus,
@@ -64,7 +50,7 @@ export function formatGoalDeadline(targetDate: string | null): DeadlineInfo | nu
   if (parts.length !== 3 || parts.some(Number.isNaN)) return null
 
   const [year, month, day] = parts
-  const dateLabel = `${String(day).padStart(2, '0')} ${MONTHS_PT[month - 1] ?? ''} ${year}`
+  const dateLabel = `${String(day).padStart(2, '0')} ${formatMonthShortPt(month - 1)} ${year}`
 
   const today = new Date()
   const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
@@ -108,7 +94,7 @@ export function getLastEightWeekLabels(): string[] {
     const d = new Date(now)
     d.setDate(now.getDate() - i * 7)
     const day = String(d.getDate()).padStart(2, '0')
-    const month = MONTHS_PT[d.getMonth()] ?? ''
+    const month = formatMonthShortPt(d.getMonth())
     labels.push(`${day} ${month}`)
   }
   return labels

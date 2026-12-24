@@ -103,7 +103,6 @@ export async function updatePersonalInfo(
     .from('profiles')
     .update({
       full_name: input.fullName.trim(),
-      timezone: input.timezone.trim(),
     })
     .eq('id', userId)
     .select(PROFILE_COLUMNS)

@@ -1,57 +1,9 @@
-import type {
-  CurrentStudyGoals,
-  ProfileSummaryStats,
-  TimezoneOption,
-} from './types'
-
-const MONTHS_PT = [
-  'janeiro',
-  'fevereiro',
-  'março',
-  'abril',
-  'maio',
-  'junho',
-  'julho',
-  'agosto',
-  'setembro',
-  'outubro',
-  'novembro',
-  'dezembro',
-] as const
-
-const PRIORITY_TIMEZONES = [
-  'America/Sao_Paulo',
-  'America/Fortaleza',
-  'America/Recife',
-  'America/Bahia',
-  'America/Belem',
-  'America/Manaus',
-  'America/Cuiaba',
-  'America/Porto_Velho',
-  'America/Boa_Vista',
-  'America/Rio_Branco',
-  'America/Noronha',
-  'UTC',
-  'Europe/Lisbon',
-  'Europe/London',
-  'America/New_York',
-] as const
-
-const FALLBACK_TIMEZONES = [
-  ...PRIORITY_TIMEZONES,
-  'America/Argentina/Buenos_Aires',
-  'America/Santiago',
-  'America/Bogota',
-  'America/Mexico_City',
-  'America/Chicago',
-  'America/Los_Angeles',
-  'Europe/Madrid',
-  'Europe/Paris',
-  'Europe/Berlin',
-  'Asia/Tokyo',
-] as const
+import { formatDurationMinutes, formatMonthLongPt } from '@/lib/date'
+import type { CurrentStudyGoals, ProfileSummaryStats } from './types'
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
+
+export { formatDurationMinutes as formatTotalStudiedLabel }
 
 export function getInitials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -64,19 +16,10 @@ export function formatMemberSincePt(createdAtIso: string | null | undefined): st
   if (!createdAtIso) return ''
   const date = new Date(createdAtIso)
   if (Number.isNaN(date.getTime())) return ''
-  const month = MONTHS_PT[date.getUTCMonth()]
+  const month = formatMonthLongPt(date.getUTCMonth())
   const year = date.getUTCFullYear()
   if (!month || !year) return ''
   return `Membro desde ${month} de ${year}`
-}
-
-export function formatTotalStudiedLabel(totalMinutes: number): string {
-  const safe = Math.max(0, Math.round(totalMinutes))
-  if (safe === 0) return '0h'
-  const hours = Math.floor(safe / 60)
-  const minutes = safe % 60
-  if (hours === 0) return `${minutes} min`
-  return `${hours}h ${String(minutes).padStart(2, '0')}`
 }
 
 function parseUtcDateMs(isoDate: string): number | null {
@@ -137,53 +80,6 @@ export function computeProfileSummaryStats(
     totalSessions: sessions.length,
     longestStreakDays: computeLongestConsecutiveStreak(dates),
   }
-}
-
-function formatTimezoneOffsetLabel(timezone: string): string {
-  try {
-    const parts = new Intl.DateTimeFormat('pt-BR', {
-      timeZone: timezone,
-      timeZoneName: 'shortOffset',
-    }).formatToParts(new Date())
-    const offset = parts.find((part) => part.type === 'timeZoneName')?.value
-    return offset ? `${timezone.replace(/_/g, ' ')} (${offset})` : timezone.replace(/_/g, ' ')
-  } catch {
-    return timezone.replace(/_/g, ' ')
-  }
-}
-
-export function getTimezoneOptions(currentTimezone?: string | null): TimezoneOption[] {
-  let supported: string[] = []
-  try {
-    const intlWithSupported = Intl as typeof Intl & {
-      supportedValuesOf?: (key: string) => string[]
-    }
-    if (typeof intlWithSupported.supportedValuesOf === 'function') {
-      supported = intlWithSupported.supportedValuesOf('timeZone')
-    }
-  } catch {
-    supported = []
-  }
-
-  const baseList = supported.length > 0 ? supported : [...FALLBACK_TIMEZONES]
-  const seen = new Set<string>()
-  const ordered: string[] = []
-
-  const pushUnique = (tz: string | null | undefined) => {
-    const clean = tz?.trim()
-    if (!clean || seen.has(clean)) return
-    seen.add(clean)
-    ordered.push(clean)
-  }
-
-  pushUnique(currentTimezone)
-  for (const tz of PRIORITY_TIMEZONES) pushUnique(tz)
-  for (const tz of baseList) pushUnique(tz)
-
-  return ordered.map((value) => ({
-    value,
-    label: formatTimezoneOffsetLabel(value),
-  }))
 }
 
 export function hasStudyGoalsChanged(

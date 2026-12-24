@@ -7,14 +7,13 @@ import type {
   ProgressSession,
   StudyGoalHistoryEntry,
 } from '../types'
+import { WEEKDAYS_SHORT_UPPER_PT } from '@/lib/date'
 import {
   computeConsistencyViewModel,
   computeHoursEvolution,
   formatMinutesLabel,
 } from '../utils/progress'
 import { HoursEvolutionBarChart } from './ProgressCharts'
-
-const WEEKDAYS = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
 
 interface ConsistencyTabProps {
   sessions: ProgressSession[]
@@ -145,7 +144,7 @@ export function ConsistencyTab({
           </div>
 
           <div className="grid grid-cols-7 gap-2 px-1 text-center">
-            {WEEKDAYS.map((day) => (
+            {WEEKDAYS_SHORT_UPPER_PT.map((day) => (
               <span
                 key={day}
                 className="text-[11px] leading-[14px] font-semibold tracking-[0.06em] text-ink-subtle"

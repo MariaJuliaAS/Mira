@@ -1,4 +1,9 @@
 import { addDays, formatIsoDate, parseIsoDate } from '@/features/planning/utils'
+import {
+  formatDurationMinutes,
+  formatMonthLongPt,
+  formatMonthShortPt,
+} from '@/lib/date'
 import type {
   AccuracyPoint,
   CalendarDayCell,
@@ -16,58 +21,21 @@ import type {
   WeekHistoryItem,
 } from '../types'
 
-const MONTHS_FULL_PT = [
-  'Janeiro',
-  'Fevereiro',
-  'Março',
-  'Abril',
-  'Maio',
-  'Junho',
-  'Julho',
-  'Agosto',
-  'Setembro',
-  'Outubro',
-  'Novembro',
-  'Dezembro',
-]
-
-const MONTHS_SHORT_PT = [
-  'jan',
-  'fev',
-  'mar',
-  'abr',
-  'mai',
-  'jun',
-  'jul',
-  'ago',
-  'set',
-  'out',
-  'nov',
-  'dez',
-]
-
 const DEFAULT_GOAL: Omit<StudyGoalHistoryEntry, 'id' | 'valid_from'> = {
   daily_hours_goal: 2,
   weekly_days_goal: 5,
   weekly_hours_goal: 12,
 }
 
-export function formatMinutesLabel(minutes: number): string {
-  const safe = Math.max(0, Math.round(minutes))
-  if (safe === 0) return '0h'
-  const h = Math.floor(safe / 60)
-  const m = safe % 60
-  if (h === 0) return `${m} min`
-  return `${h}h ${String(m).padStart(2, '0')}`
-}
+export { formatDurationMinutes as formatMinutesLabel }
 
 export function formatMonthYearPt(year: number, month: number): string {
-  return `${MONTHS_FULL_PT[month - 1] ?? ''} ${year}`.trim()
+  return `${formatMonthLongPt(month - 1, { capitalize: true })} ${year}`.trim()
 }
 
 function formatMonthShortYearFromIso(iso: string): string {
   const [y, m] = iso.split('-').map(Number)
-  return `${MONTHS_SHORT_PT[(m || 1) - 1] ?? 'jan'}/${y}`
+  return `${formatMonthShortPt((m || 1) - 1)}/${y}`
 }
 
 function formatDayMonthShort(iso: string): string {
@@ -78,8 +46,8 @@ function formatDayMonthShort(iso: string): string {
 function formatWeekRangeLabel(weekStart: string, weekEnd: string): string {
   const [, sm, sd] = weekStart.split('-').map(Number)
   const [, em, ed] = weekEnd.split('-').map(Number)
-  const startMonth = MONTHS_SHORT_PT[(sm || 1) - 1] ?? ''
-  const endMonth = MONTHS_SHORT_PT[(em || 1) - 1] ?? ''
+  const startMonth = formatMonthShortPt((sm || 1) - 1)
+  const endMonth = formatMonthShortPt((em || 1) - 1)
   if (sm === em) {
     return `${String(sd).padStart(2, '0')} – ${String(ed).padStart(2, '0')} ${endMonth}`
   }
@@ -364,7 +332,7 @@ export function computeHoursEvolution(
       .reduce((acc, s) => acc + s.duration_minutes, 0)
     points.push({
       key: prefix,
-      label: `${MONTHS_SHORT_PT[m - 1]}/${String(y).slice(2)}`,
+      label: `${formatMonthShortPt(m - 1)}/${String(y).slice(2)}`,
       tooltipLabel: formatMonthYearPt(y, m),
       minutes,
       isCurrent: i === 0,
@@ -440,7 +408,7 @@ export function computePerformanceReport(
       } else if (period === 'last_3_months') {
         const [y, m] = s.session_date.split('-').map(Number)
         bKey = s.session_date.slice(0, 7)
-        bLabel = `${MONTHS_SHORT_PT[(m || 1) - 1]}/${String(y).slice(2)}`
+        bLabel = `${formatMonthShortPt((m || 1) - 1)}/${String(y).slice(2)}`
         bTooltip = formatMonthYearPt(y, m)
       }
       const prevBucket = bucketMap.get(bKey)

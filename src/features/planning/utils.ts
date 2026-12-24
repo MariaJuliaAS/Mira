@@ -1,3 +1,8 @@
+import {
+  formatMonthShortPt,
+  formatWeekdayLongPt,
+  formatWeekdayShortPt,
+} from '@/lib/date'
 import type {
   Activity,
   ActivityColorGroup,
@@ -155,33 +160,6 @@ export const DISPLAY_STATUS_CONFIG: Record<
   },
 }
 
-const MONTHS_SHORT_PT = [
-  'jan',
-  'fev',
-  'mar',
-  'abr',
-  'mai',
-  'jun',
-  'jul',
-  'ago',
-  'set',
-  'out',
-  'nov',
-  'dez',
-]
-
-const WEEKDAYS_SHORT_PT = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
-const WEEKDAYS_LONG_PT = [
-  'DOMINGO',
-  'SEGUNDA',
-  'TERÇA',
-  'QUARTA',
-  'QUINTA',
-  'SEXTA',
-  'SÁBADO',
-]
-const WEEKDAYS_TITLE_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
-
 export function getTodayInTimezone(timezone?: string | null): string {
   const tz = timezone?.trim() || 'America/Fortaleza'
   try {
@@ -260,13 +238,13 @@ export function getWeekDays(anchorIso: string): {
     const d = parseIsoDate(iso)
     const dow = d.getUTCDay()
     const dayNum = d.getUTCDate()
-    const monthLabel = MONTHS_SHORT_PT[d.getUTCMonth()] ?? ''
+    const monthLabel = formatMonthShortPt(d.getUTCMonth())
     return {
       iso,
       dayNumber: dayNum,
-      shortWeekday: WEEKDAYS_SHORT_PT[dow],
-      longWeekday: WEEKDAYS_LONG_PT[dow],
-      titleWeekday: WEEKDAYS_TITLE_PT[dow],
+      shortWeekday: formatWeekdayShortPt(dow, 'upper'),
+      longWeekday: formatWeekdayLongPt(dow, 'upper-short'),
+      titleWeekday: formatWeekdayShortPt(dow, 'title'),
       shortDate: `${dayNum} ${monthLabel}`,
     }
   })
@@ -277,8 +255,8 @@ export function formatWeekRangeLabel(startIso: string, endIso: string): string {
   const end = parseIsoDate(endIso)
   const startDay = start.getUTCDate()
   const endDay = end.getUTCDate()
-  const startMonth = MONTHS_SHORT_PT[start.getUTCMonth()]
-  const endMonth = MONTHS_SHORT_PT[end.getUTCMonth()]
+  const startMonth = formatMonthShortPt(start.getUTCMonth())
+  const endMonth = formatMonthShortPt(end.getUTCMonth())
   const startYear = start.getUTCFullYear()
   const endYear = end.getUTCFullYear()
 
@@ -293,13 +271,13 @@ export function formatWeekRangeLabel(startIso: string, endIso: string): string {
 
 export function formatShortDatePt(iso: string): string {
   const d = parseIsoDate(iso)
-  const dow = WEEKDAYS_TITLE_PT[d.getUTCDay()]
-  return `${dow}, ${d.getUTCDate()} ${MONTHS_SHORT_PT[d.getUTCMonth()]}`
+  const dow = formatWeekdayShortPt(d.getUTCDay(), 'title')
+  return `${dow}, ${d.getUTCDate()} ${formatMonthShortPt(d.getUTCMonth())}`
 }
 
 export function formatDayMonthPt(iso: string): string {
   const d = parseIsoDate(iso)
-  return `${d.getUTCDate()} ${MONTHS_SHORT_PT[d.getUTCMonth()]}`
+  return `${d.getUTCDate()} ${formatMonthShortPt(d.getUTCMonth())}`
 }
 
 export function formatTimeShort(timeStr: string | null | undefined): string | null {

@@ -22,3 +22,5 @@
 | Profile & Settings (Perfil e configurações) | Tela única (`/perfil`, `ProfileSettingsPage`) para visualizar resumo de estudos, editar nome/foto/fuso horário, versionar metas de estudo e excluir permanentemente a conta. | auto |
 | Signed Avatar URL | URL temporária assinada (TTL 3600 s) com cache em memória gerada pelo bucket privado `avatars` para exibir a foto de perfil (`src/features/profile/avatar.ts`). | auto |
 | Edge Function (`delete-account`) | Função serverless Deno em `supabase/functions/delete-account/index.ts` responsável pela validação de senha e exclusão permanente da conta. | auto |
+
+| Date & Duration Formatters | Formatadores `pt-BR` cacheados via `Intl.DateTimeFormat` (`timeZone: 'UTC'`) e `formatDurationMinutes` centralizados em `src/lib/date.ts` e compartilhados entre as features. | auto |

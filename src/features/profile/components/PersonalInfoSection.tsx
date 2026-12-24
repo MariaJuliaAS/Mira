@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AlertCircle, CheckCircle2, Loader2 } from 'lucide-react'
@@ -8,7 +8,6 @@ import {
   type PersonalInfoFormValues,
 } from '../schemas'
 import type { PersonalInfoSectionProps } from '../types'
-import { getTimezoneOptions } from '../utils'
 
 type FeedbackState =
   | { type: 'success'; message: string }
@@ -22,11 +21,6 @@ export function PersonalInfoSection({
 }: PersonalInfoSectionProps) {
   const [feedback, setFeedback] = useState<FeedbackState>(null)
 
-  const timezoneOptions = useMemo(
-    () => getTimezoneOptions(profile.timezone),
-    [profile.timezone],
-  )
-
   const {
     register,
     handleSubmit,
@@ -36,7 +30,6 @@ export function PersonalInfoSection({
     resolver: zodResolver(personalInfoSchema),
     values: {
       fullName: profile.full_name,
-      timezone: profile.timezone || 'America/Sao_Paulo',
     },
     resetOptions: {
       keepDirtyValues: true,
@@ -48,11 +41,9 @@ export function PersonalInfoSection({
     try {
       const updated = await updatePersonalInfo(profile.id, {
         fullName: values.fullName,
-        timezone: values.timezone,
       })
       reset({
         fullName: updated.full_name,
-        timezone: updated.timezone,
       })
       await onProfileUpdated()
       setFeedback({
@@ -83,8 +74,7 @@ export function PersonalInfoSection({
           Informações pessoais
         </h2>
         <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-          Mantenha seu nome e fuso horário atualizados para acompanhar seus
-          estudos no horário certo.
+          Como seu nome aparece nas saudações e no seu perfil.
         </p>
       </div>
 
@@ -135,32 +125,6 @@ export function PersonalInfoSection({
             O e-mail cadastrado na conta é usado para acesso e não pode ser
             alterado por aqui.
           </p>
-        </div>
-
-        <div>
-          <label
-            htmlFor="profile-timezone"
-            className="block text-sm font-semibold text-ink"
-          >
-            Fuso horário
-          </label>
-          <select
-            id="profile-timezone"
-            aria-invalid={errors.timezone ? 'true' : 'false'}
-            className="mt-1.5 h-11 w-full rounded-xl border border-border bg-white px-3.5 text-sm text-ink transition-colors focus:border-border-strong focus:outline-none focus:ring-[3px] focus:ring-ink/18"
-            {...register('timezone')}
-          >
-            {timezoneOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          {errors.timezone && (
-            <p role="alert" className="mt-1.5 text-xs font-medium text-danger">
-              {errors.timezone.message}
-            </p>
-          )}
         </div>
 
         {feedback && (

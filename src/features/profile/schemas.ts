@@ -19,17 +19,6 @@ export function validateAvatarFile(file: File): string | null {
   return null
 }
 
-export function isValidTimezone(timezone: string): boolean {
-  const trimmed = timezone.trim()
-  if (!trimmed) return false
-  try {
-    Intl.DateTimeFormat(undefined, { timeZone: trimmed })
-    return true
-  } catch {
-    return false
-  }
-}
-
 export const personalInfoSchema = z.object({
   fullName: z
     .string()
@@ -42,11 +31,6 @@ export const personalInfoSchema = z.object({
       (val) => val.length <= 100,
       'O nome completo pode ter no máximo 100 caracteres.',
     ),
-  timezone: z
-    .string()
-    .transform((val) => val.trim())
-    .refine((val) => val.length > 0, 'Selecione um fuso horário.')
-    .refine(isValidTimezone, 'Selecione um fuso horário válido.'),
 })
 
 export type PersonalInfoFormValues = z.infer<typeof personalInfoSchema>

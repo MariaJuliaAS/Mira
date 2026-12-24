@@ -1,40 +1,10 @@
 import { addDays, parseIsoDate } from '@/features/planning/utils'
+import {
+  formatMonthLongPt,
+  formatMonthShortPt,
+  formatWeekdayLongPt,
+} from '@/lib/date'
 import type { StudySession, StudySessionPeriodFilter } from './types'
-
-const MONTHS_FULL_PT = [
-  'janeiro',
-  'fevereiro',
-  'março',
-  'abril',
-  'maio',
-  'junho',
-  'julho',
-  'agosto',
-  'setembro',
-  'outubro',
-  'novembro',
-  'dezembro',
-]
-
-const WEEKDAYS_LONG_PT = [
-  'Domingo',
-  'Segunda-feira',
-  'Terça-feira',
-  'Quarta-feira',
-  'Quinta-feira',
-  'Sexta-feira',
-  'Sábado',
-]
-
-const WEEKDAYS_SHORT_TITLE_PT = [
-  'Domingo',
-  'Segunda',
-  'Terça',
-  'Quarta',
-  'Quinta',
-  'Sexta',
-  'Sábado',
-]
 
 export const PERIOD_FILTER_OPTIONS: {
   value: StudySessionPeriodFilter
@@ -183,25 +153,25 @@ export function formatTimeInTimezone(
 
 export function formatLongDatePt(isoDate: string): string {
   const d = parseIsoDate(isoDate)
-  const weekday = WEEKDAYS_LONG_PT[d.getUTCDay()]
+  const weekday = formatWeekdayLongPt(d.getUTCDay(), 'title')
   const day = d.getUTCDate()
-  const month = MONTHS_FULL_PT[d.getUTCMonth()]
+  const month = formatMonthLongPt(d.getUTCMonth())
   const year = d.getUTCFullYear()
   return `${weekday}, ${day} de ${month} de ${year}`
 }
 
 export function formatGroupDatePt(isoDate: string): string {
   const d = parseIsoDate(isoDate)
-  const weekday = WEEKDAYS_SHORT_TITLE_PT[d.getUTCDay()]
+  const weekday = formatWeekdayLongPt(d.getUTCDay(), 'title-short')
   const day = d.getUTCDate()
-  const month = MONTHS_FULL_PT[d.getUTCMonth()]
+  const month = formatMonthLongPt(d.getUTCMonth())
   return `${weekday}, ${day} de ${month}`
 }
 
 export function formatBreadcrumbDatePt(isoDate: string): string {
   const d = parseIsoDate(isoDate)
   const day = d.getUTCDate()
-  const month = MONTHS_FULL_PT[d.getUTCMonth()]
+  const month = formatMonthLongPt(d.getUTCMonth())
   return `${day} de ${month}`
 }
 
@@ -281,21 +251,6 @@ export interface WeeklyRhythmBucket {
   isCurrent: boolean
 }
 
-const MONTHS_SHORT_PT = [
-  'jan',
-  'fev',
-  'mar',
-  'abr',
-  'mai',
-  'jun',
-  'jul',
-  'ago',
-  'set',
-  'out',
-  'nov',
-  'dez',
-]
-
 export function buildLastEightWeeksRhythm(
   sessions: StudySession[],
   todayIso: string,
@@ -312,7 +267,7 @@ export function buildLastEightWeeksRhythm(
     const start = addDays(currentWeekStart, -i * 7)
     const end = addDays(start, 6)
     const d = parseIsoDate(start)
-    const label = `${String(d.getUTCDate()).padStart(2, '0')} ${MONTHS_SHORT_PT[d.getUTCMonth()] ?? ''}`
+    const label = `${String(d.getUTCDate()).padStart(2, '0')} ${formatMonthShortPt(d.getUTCMonth())}`
     const minutes = sessions
       .filter((s) => s.session_date >= start && s.session_date <= end)
       .reduce((acc, s) => acc + (s.duration_minutes ?? 0), 0)

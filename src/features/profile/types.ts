@@ -20,7 +20,6 @@ export interface ProfilePageData {
 
 export interface UpdatePersonalInfoInput {
   fullName: string
-  timezone: string
 }
 
 export interface UpdateStudyGoalsInput {
@@ -31,11 +30,6 @@ export interface UpdateStudyGoalsInput {
 
 export interface DeleteAccountResult {
   deleted: boolean
-}
-
-export interface TimezoneOption {
-  value: string
-  label: string
 }
 
 export interface ProfileSummaryCardProps {

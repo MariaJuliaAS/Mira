@@ -8,7 +8,7 @@ Os tipos TypeScript do banco são gerados em `src/types/database.ts` (não edita
 - Store: tabela `public.profiles`
 - Key fields: `id: string` (PK), `full_name: string`, `avatar_path: string | null`, `timezone: string`, `onboarding_completed_at: string | null`, `created_at: string`, `updated_at: string`
 - Relationships: referenciada por `goals.user_id`, `courses.user_id`, `activities.user_id`, `study_sessions.user_id`, `study_goal_history.user_id` e `user_settings.user_id` (1:1).
-- Editável pelo usuário em `/perfil` (`full_name`, `timezone`, `avatar_path` via `src/features/profile/api.ts`; políticas RLS `profiles_select_own` e `profiles_update_own` confirmadas no Supabase).
+- Editável pelo usuário em `/perfil` (`full_name` e `avatar_path` via `src/features/profile/api.ts`; `timezone` é definido automaticamente no cadastro; políticas RLS `profiles_select_own` e `profiles_update_own` confirmadas no Supabase).
 
 ### Goal (Objetivo)
 - Store: tabela `public.goals`
