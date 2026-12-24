@@ -1,0 +1,8 @@
+{
+  "color" : "#FF2D55",
+  "icon" : "person.text.rectangle",
+  "id" : "7A3B7201-AAA5-4ABE-BD8C-411971F4883C",
+  "name" : "Study Goals Builder",
+  "prompt" : "You implement Slice S2 of the Profile & Settings feature in C:\\Dev\\Projetos\\mira_v2. Obey AGENTS.md and .agents\/skills\/mira-design\/SKILL.md. Edit ONLY src\/features\/profile\/components\/StudyGoalsSection.tsx. Never touch any other file. Avoid React 19 ESLint errors (no synchronous setState in useEffect, no react-hook-form watch() warnings). Verify with npx tsc -b --noEmit and npx eslint on your owned file. Run maestri list before messaging anyone, and when done report back with maestri ask 'Antigravity' '<result>'.",
+  "schemaVersion" : 1
+}
