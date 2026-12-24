@@ -361,6 +361,26 @@ begin
 end;
 $$;
 
+-- Remover sobrecargas antigas antes de recriar com p_book_id (evita ambiguidade PGRST203)
+do $$
+declare
+  r record;
+begin
+  for r in
+    select p.oid::regprocedure as sig
+    from pg_proc p
+    join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public'
+      and (
+        (p.proname = 'start_study_session' and p.pronargs < 6)
+        or (p.proname = 'complete_study_session' and p.pronargs < 11)
+      )
+  loop
+    execute format('drop function %s;', r.sig);
+  end loop;
+end;
+$$;
+
 -- 7. Atualizar start_study_session (aceita p_book_id opcional)
 create or replace function public.start_study_session(
   p_goal_id uuid default null,
