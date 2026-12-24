@@ -168,14 +168,6 @@ export function WeeklyCalendarView({
                           {displayStatus === 'completed' && (
                             <Check className="size-3 stroke-[2.4] text-success" />
                           )}
-                          {displayStatus === 'overdue' && (
-                            <span className="font-semibold text-danger">Atrasada</span>
-                          )}
-                          {displayStatus === 'pending_today' && (
-                            <span className="font-semibold text-butter-text">
-                              Pendente
-                            </span>
-                          )}
                           {displayStatus === 'rescheduled' && (
                             <Calendar className="size-3 stroke-[2] text-ink-muted" />
                           )}
@@ -310,14 +302,6 @@ export function WeeklyCalendarView({
                         </span>
                         {displayStatus === 'completed' && (
                           <Check className="size-3 stroke-[2.5] text-success" />
-                        )}
-                        {displayStatus === 'overdue' && (
-                          <span className="font-semibold text-danger">Atrasada</span>
-                        )}
-                        {displayStatus === 'pending_today' && (
-                          <span className="font-semibold text-butter-text">
-                            Pendente
-                          </span>
                         )}
                         {displayStatus === 'rescheduled' && (
                           <Calendar className="size-3 stroke-[2] text-ink-muted" />

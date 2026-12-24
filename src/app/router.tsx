@@ -43,11 +43,11 @@ export const router = createBrowserRouter([
         element: <OnboardingOnlyRoute />,
         children: [{ path: '/onboarding', element: <OnboardingPage /> }],
       },
-      { path: '/dashboard', element: <DashboardPage /> },
       { path: '/sessoes/nova', element: <StudySessionTimerPage /> },
       {
         element: <AppLayout />,
         children: [
+          { path: '/dashboard', element: <DashboardPage /> },
           { path: '/objetivos', element: <GoalsPage /> },
           { path: '/objetivos/:goalId', element: <GoalDetailPage /> },
           { path: '/cursos', element: <CoursesPage /> },

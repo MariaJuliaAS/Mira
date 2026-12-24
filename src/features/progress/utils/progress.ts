@@ -76,7 +76,7 @@ export function resolveGoalForDate(
   return match
 }
 
-function buildDayMap(sessions: ProgressSession[]) {
+export function buildDayMap(sessions: ProgressSession[]) {
   const map = new Map<string, { minutes: number; count: number }>()
   for (const s of sessions) {
     const prev = map.get(s.session_date)
@@ -90,7 +90,7 @@ function buildDayMap(sessions: ProgressSession[]) {
   return map
 }
 
-function computeStreaks(
+export function computeStreaks(
   sessions: ProgressSession[],
   dayMap: Map<string, { minutes: number; count: number }>,
   goalHistory: StudyGoalHistoryEntry[],

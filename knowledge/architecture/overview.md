@@ -1,7 +1,7 @@
 # Mira — Overview
 
 ## What it does
-Mira (`mira_v2`) é uma plataforma web para organização, planejamento e acompanhamento de estudos — cobrindo concursos públicos, residências, certificações, vagas de emprego e cursos. Permite cadastrar objetivos de estudo, vincular e acompanhar cursos (com progresso de aulas e capas), gerenciar livros na **Minha biblioteca** (estantes, progresso de páginas, avaliação e anotações), planejar atividades semanais/em lista, cronometrar sessões de estudo, acompanhar consistência, evolução de horas e leitura e relatórios de desempenho, além de gerenciar perfil, foto, metas de estudo versionadas e exclusão permanente da conta.
+Mira (`mira_v2`) é uma plataforma web para organização, planejamento e acompanhamento de estudos — cobrindo concursos públicos, residências, certificações, vagas de emprego e cursos. Oferece um **Dashboard** (`/dashboard`) consolidando ações rápidas, planejamento do dia, pendências atrasadas ("Cantinho da Vergonha"), cursos em andamento, livros em leitura, resumo semanal e consistência, além de cadastro de objetivos, cursos (com progresso de aulas e capas), **Minha biblioteca** (estantes, progresso de páginas, avaliação e anotações), planejamento semanal/em lista, cronômetro de sessões de estudo, relatórios de desempenho e gerenciamento de perfil, metas versionadas e exclusão permanente da conta.
 
 ## Context (C4 L1)
 - **Estudante (usuário final)**: acessa a aplicação web pelo navegador para autenticar-se, concluir o onboarding, planejar e registrar seus estudos e acompanhar seu progresso.

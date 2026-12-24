@@ -9,8 +9,11 @@ interface ActivityStatusBadgeProps {
 }
 
 export function ActivityStatusBadge({ status, className }: ActivityStatusBadgeProps) {
+  if (status !== 'completed' && status !== 'rescheduled') {
+    return null
+  }
+
   const config = DISPLAY_STATUS_CONFIG[status]
-  const showDot = status === 'overdue' || status === 'pending_today' || status === 'in_progress'
 
   return (
     <span
@@ -22,7 +25,6 @@ export function ActivityStatusBadge({ status, className }: ActivityStatusBadgePr
       )}
     >
       {status === 'completed' && <Check className="size-3.5 stroke-[2.4]" />}
-      {showDot && <span className={cn('size-1.5 rounded-full', config.dotClass)} />}
       <span>{config.label}</span>
     </span>
   )

@@ -28,3 +28,6 @@
 | Book (Livro) | Livro cadastrado em `public.books` (`src/features/library/`), organizado em estantes (`want_to_read`, `reading`, `finished`), com progresso por páginas, avaliação (1–5 estrelas), anotações, capa e vínculo opcional a `Goal`, `Course` e `StudySession`. | auto |
 | Library (Minha biblioteca) | Módulo `/biblioteca` e `/biblioteca/:bookId` (`LibraryPage`, `BookDetailPage`) para organizar leituras em estantes visuais, acompanhar páginas lidas e integrar com sessões de estudo e evolução da leitura em `/progresso`. | auto |
 | Book Covers Bucket (`book-covers`) | Bucket privado do Supabase Storage (2 MB; JPG/PNG/WebP; 4 políticas RLS em `<userId>/*`) para armazenar capas de livros com URLs assinadas (TTL 3600 s). | auto |
+
+| Dashboard | Painel inicial autenticado (`/dashboard`, `src/features/dashboard/`) que consolida ações rápidas, planejamento do dia, Cantinho da Vergonha, até 3 cursos ativos, até 3 livros em leitura, resumo semanal e grade de consistência de 5 semanas (Domingo–Sábado) sincronizada com `/progresso`. | auto |
+| Cantinho da Vergonha | Seção do Dashboard que lista atividades abertas (`planned`/`in_progress`) vencidas de dias anteriores ou de hoje com horário já passado, com ações rápidas para concluir, reagendar ou cancelar (ocultada automaticamente quando há 0 pendências). | auto |

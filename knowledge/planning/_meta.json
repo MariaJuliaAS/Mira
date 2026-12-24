@@ -1,7 +1,7 @@
 {
   "area": "planning",
   "schema_version": 1,
-  "generated_at": "2026-12-24T15:00:00Z",
+  "generated_at": "2026-12-24T17:55:00Z",
   "tasks": {
     "2026-12-21-study-planning": {
       "title": "Planejamento de Estudos (Fase 5)",
@@ -62,6 +62,23 @@
         "slices/S2-goal-course-linked-books.md",
         "slices/S3-sessions-book-integration.md",
         "slices/S4-progress-reading-evolution.md"
+      ],
+      "updated": "2026-12-24"
+    },
+    "2026-12-24-dashboard": {
+      "title": "Dashboard",
+      "status": "building",
+      "covers": ["dashboard", "daily-planning", "overdue-activities", "courses-books-summary", "weekly-consistency"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-dedicated-dashboard-aggregator-and-progress-reuse.md",
+        "adr/002-consistency-streak-unit-alignment.md",
+        "slices/S0-dashboard-foundation.md",
+        "slices/S1-quick-actions-and-daily-planning.md",
+        "slices/S2-shame-corner.md",
+        "slices/S3-courses-books-and-weekly-consistency.md",
+        "slices/S4-dashboard-page-assembly.md"
       ],
       "updated": "2026-12-24"
     }
