@@ -31,3 +31,4 @@
 
 | Dashboard | Painel inicial autenticado (`/dashboard`, `src/features/dashboard/`) que consolida ações rápidas, planejamento do dia, Cantinho da Vergonha, até 3 cursos ativos, até 3 livros em leitura, resumo semanal e grade de consistência de 5 semanas (Domingo–Sábado) sincronizada com `/progresso`. | auto |
 | Cantinho da Vergonha | Seção do Dashboard que lista atividades abertas (`planned`/`in_progress`) vencidas de dias anteriores ou de hoje com horário já passado, com ações rápidas para concluir, reagendar ou cancelar (ocultada automaticamente quando há 0 pendências). | auto |
+| Session Ambient Audio (Áudio ambiente) | Controle de som ambiente da sessão de estudo (Sem som, Lo-fi com 4 faixas CC0 em `public/audio/lofi/` e Ruído marrom via Web Audio API), mantido em `SessionAmbientAudioProvider` (`src/features/sessions/audio/`) com mini-controle flutuante (`FloatingAudioControls`) fora de `/sessoes/nova`. | auto |
