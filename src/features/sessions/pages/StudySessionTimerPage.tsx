@@ -25,7 +25,9 @@ import {
   resumeStudySession,
   startStudySession,
 } from '../api'
+import { SessionAudioControls } from '../components/SessionAudioControls'
 import { SessionFinalizeView } from '../components/SessionFinalizeView'
+import { useSessionAmbientAudio } from '../hooks/useSessionAmbientAudio'
 import type { SessionEntityLookup, StudySession } from '../types'
 import {
   computeCurrentPauseSeconds,
@@ -86,6 +88,8 @@ export function StudySessionTimerPage() {
   // Tick do relógio em tempo real
   const [nowMs, setNowMs] = useState(() => Date.now())
   const [reloadKey, setReloadKey] = useState(0)
+
+  const ambientAudio = useSessionAmbientAudio()
 
   const reloadInitialState = useCallback(() => {
     setIsLoading(true)
@@ -199,6 +203,7 @@ export function StudySessionTimerPage() {
   }
 
   const handleStartSession = async () => {
+    ambientAudio.unlock()
     setIsBusy(true)
     setActionError(null)
     try {
@@ -212,6 +217,7 @@ export function StudySessionTimerPage() {
       })
       setNowMs(Date.now())
       setActiveSession(created)
+      ambientAudio.onSessionStarted()
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : 'Não foi possível iniciar a sessão.',
@@ -267,6 +273,7 @@ export function StudySessionTimerPage() {
       }
       const snapshotNow = Date.now()
       const elapsed = computeElapsedSeconds(current, snapshotNow)
+      ambientAudio.reset()
       setFinalizingSnapshot({
         trackedSeconds: elapsed,
         endedAtIso: new Date(snapshotNow).toISOString(),
@@ -522,6 +529,10 @@ export function StudySessionTimerPage() {
             </div>
           </div>
         </main>
+
+        <footer className="flex items-center justify-center px-6 py-4 sm:justify-end sm:px-10">
+          <SessionAudioControls audio={ambientAudio} autoplayOnSelect />
+        </footer>
       </div>
     )
   }
@@ -533,7 +544,10 @@ export function StudySessionTimerPage() {
         <MiraLogo variant="circle" />
         <button
           type="button"
-          onClick={() => navigate('/sessoes')}
+          onClick={() => {
+            ambientAudio.reset()
+            navigate('/sessoes')
+          }}
           className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-border bg-white px-4 text-sm font-medium text-ink-muted transition-colors hover:border-border-strong hover:text-foreground"
         >
           <X className="size-4" />
@@ -718,6 +732,13 @@ export function StudySessionTimerPage() {
           </button>
         </div>
       </main>
+
+      <footer className="flex items-center justify-center px-6 py-4 sm:justify-end sm:px-10">
+        <SessionAudioControls
+          audio={ambientAudio}
+          autoplayOnSelect={false}
+        />
+      </footer>
     </div>
   )
 }
