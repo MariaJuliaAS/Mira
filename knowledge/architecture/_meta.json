@@ -2,10 +2,10 @@
   "area": "architecture",
   "files": {
     "overview.md": {
-      "covers": ["overview", "c4", "architecture", "spa", "supabase", "dashboard", "library", "books", "progress", "chartjs", "profile-settings", "edge-functions", "avatars"],
-      "sources": ["package.json", "index.html", "src/app/App.tsx", "src/app/router.tsx", "supabase/functions/delete-account/index.ts", "src/features/library/api.ts", "src/features/dashboard/api.ts"],
-      "source_hash": "03df08a0134d",
-      "updated": "2026-12-24"
+      "covers": ["overview", "c4", "architecture", "spa", "supabase", "dashboard", "library", "books", "progress", "chartjs", "profile-settings", "edge-functions", "avatars", "ambient-audio"],
+      "sources": ["package.json", "index.html", "src/app/App.tsx", "src/app/router.tsx", "src/app/Providers.tsx", "src/app/layouts/AppLayout.tsx", "supabase/functions/delete-account/index.ts", "src/features/library/api.ts", "src/features/dashboard/api.ts", "src/features/sessions/audio/SessionAmbientAudioProvider.tsx", "src/features/sessions/audio/ambientAudioEngine.ts"],
+      "source_hash": "368cc8df83be",
+      "updated": "2026-12-25"
     },
     "exports.md": {
       "covers": ["ui-routes", "routing", "route-guards", "navigation", "dashboard", "library", "progress", "profile-settings", "edge-functions", "delete-account"],

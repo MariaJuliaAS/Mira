@@ -1,7 +1,7 @@
 {
   "area": "planning",
   "schema_version": 1,
-  "generated_at": "2026-12-24T17:55:00Z",
+  "generated_at": "2026-12-25T01:24:00Z",
   "tasks": {
     "2026-12-21-study-planning": {
       "title": "Planejamento de Estudos (Fase 5)",
@@ -79,6 +79,20 @@
         "slices/S2-shame-corner.md",
         "slices/S3-courses-books-and-weekly-consistency.md",
         "slices/S4-dashboard-page-assembly.md"
+      ],
+      "updated": "2026-12-24"
+    },
+    "2026-12-24-session-ambient-audio": {
+      "title": "Áudio Ambiente na Sessão de Estudo",
+      "status": "building",
+      "covers": ["study-sessions", "ambient-audio", "lofi", "brown-noise", "focus-mode"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-procedural-web-audio-engine.md",
+        "adr/002-youtube-iframe-lofi-hybrid-engine.md",
+        "slices/S0-ambient-audio-engine.md",
+        "slices/S1-session-audio-controls.md"
       ],
       "updated": "2026-12-24"
     }
