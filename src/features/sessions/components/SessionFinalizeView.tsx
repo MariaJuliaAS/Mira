@@ -164,7 +164,7 @@ export function SessionFinalizeView({
   return (
     <div className="min-h-screen bg-white">
       <header className="flex items-center justify-between px-6 py-5 sm:px-10">
-        <MiraLogo variant="circle" />
+        <MiraLogo />
         <span className="inline-flex h-8 items-center gap-2 rounded-full bg-sand-100 px-3.5 text-xs font-medium text-ink-muted">
           <span className="size-1.5 rounded-full bg-ink-disabled" />
           Sessão finalizada · ainda não salva

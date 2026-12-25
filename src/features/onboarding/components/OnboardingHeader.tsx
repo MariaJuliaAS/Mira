@@ -24,7 +24,7 @@ export function OnboardingHeader({
   return (
     <header className="grid w-full grid-cols-[1fr_auto] items-center gap-4 px-6 py-5 sm:grid-cols-[1fr_auto_1fr] sm:px-10 lg:px-14">
       <div className="justify-self-start">
-        <MiraLogo variant="circle" />
+        <MiraLogo />
       </div>
 
       <nav
