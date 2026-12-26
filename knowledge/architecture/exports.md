@@ -25,7 +25,7 @@ A Mira é uma aplicação SPA client-side com uma Edge Function auxiliar no Supa
 | `/sessoes` | `SessionsPage` — resumo, filtros e histórico de sessões de estudo (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/sessoes/:sessionId` | `SessionDetailPage` — detalhes da sessão, impacto nos indicadores semanais, edição e exclusão (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
 | `/progresso` | `ProgressPage` — painel de progresso com abas Consistência e evolução e Desempenho e relatórios (`?aba=relatorios`, dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
-| `/perfil` | `ProfileSettingsPage` — tela única de Perfil e configurações (card de resumo de estudos, foto de perfil, informações pessoais, metas de estudo e exclusão permanente de conta, dentro de `AppLayout`) | `PrivateRoute` (autenticado) |
+| `/perfil` | `ProfileSettingsPage` — tela única de Perfil e configurações (card de resumo de estudos, foto de perfil, informações pessoais, metas de estudo, seção de Aparência para modo claro/escuro e exclusão permanente de conta, dentro de `AppLayout`; também há atalho rápido de tema na `Sidebar`) | `PrivateRoute` (autenticado) |
 | `*` | Fallback — redireciona para `/` (`Navigate to="/" replace`) | — |
 
 ## Edge Functions

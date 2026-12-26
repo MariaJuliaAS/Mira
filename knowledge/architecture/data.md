@@ -42,8 +42,8 @@ Os tipos TypeScript do banco são gerados em `src/types/database.ts` (não edita
 
 ### UserSettings
 - Store: tabela `public.user_settings`
-- Key fields: `user_id: string` (PK/FK), `display_prefs: Json`, `notification_prefs: Json`, `created_at: string`, `updated_at: string`
-- Relationships: `user_id` → `profiles.id` (1:1).
+- Key fields: `user_id: string` (PK/FK), `display_prefs: Json` (armazena `{ theme: 'light' | 'dark' }` via `src/features/theme/api.ts`), `notification_prefs: Json`, `created_at: string`, `updated_at: string`
+- Relationships: `user_id` → `profiles.id` (1:1). Políticas RLS `user_settings_select_own`, `user_settings_insert_own` e `user_settings_update_own` confirmadas no Supabase.
 
 ## Database RPCs (`public` schema)
 - `complete_onboarding(p_daily_hours?, p_weekly_days?, p_weekly_hours?, p_goal_title?, p_goal_category?, p_goal_description?, p_goal_target_date?) → Json`: finaliza o onboarding, grava metas de estudo e opcionalmente cria o primeiro objetivo (`src/features/onboarding/api.ts`).
