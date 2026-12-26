@@ -9,7 +9,7 @@ export function RegisterPage() {
         src={loginBg}
         alt=""
         aria-hidden
-        className="pointer-events-none absolute inset-0 size-full object-cover object-bottom select-none"
+        className="pointer-events-none absolute inset-0 size-full object-cover object-bottom select-none dark:opacity-30"
       />
 
       <header className="relative z-10 shrink-0">
