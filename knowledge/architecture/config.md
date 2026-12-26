@@ -17,4 +17,5 @@
 - `tsconfig.json` / `tsconfig.app.json` / `tsconfig.node.json` — configuração TypeScript (`target: es2023`, `moduleResolution: bundler`, `verbatimModuleSyntax: true`, `erasableSyntaxOnly: true`, alias `@/*` → `./src/*`).
 - `eslint.config.js` — ESLint flat config para `**/*.{ts,tsx}` com `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks` e `eslint-plugin-react-refresh` (ignorando `dist/`).
 - `components.json` — configuração do shadcn (`style: base-nova`, `iconLibrary: lucide`, `css: src/index.css`, aliases `@/components`, `@/lib/utils`, `@/components/ui`).
-- `src/index.css` — tokens de design Tailwind v4 (`@theme inline`), paleta da marca (`butter-*`, `cream`, `sand-*`, `line`, `ink-*`) e imports de fontes variáveis (`Inter`, `Bricolage Grotesque`).
+- `src/index.css` — tokens de design Tailwind v4 (`@theme inline`), paleta clara da marca (`butter-*`, `cream`, `sand-*`, `line`, `ink-*`), paleta escura quente (`.dark`) com ponte semântica de superfícies e imports de fontes variáveis (`Inter`, `Bricolage Grotesque`).
+- `index.html` — documento raiz da SPA com script inline anti-FOUC para aplicar a classe `.dark` antes da primeira pintura conforme `localStorage.getItem('mira:theme')`.

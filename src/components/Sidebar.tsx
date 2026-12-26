@@ -9,8 +9,10 @@ import {
   Library,
   LogOut,
   Menu,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
+  Sun,
   Target,
   Timer,
   X,
@@ -20,6 +22,7 @@ import logoMark from '@/assets/logo/logo.png'
 import logoFull from '@/assets/logo/logo-mira-direita.png'
 import { UserAvatar } from '@/components/UserAvatar'
 import { useAuth } from '@/features/auth/context/AuthContext'
+import { useTheme } from '@/features/theme/context'
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/dashboard', icon: LayoutGrid },
@@ -45,7 +48,13 @@ function SidebarContent({
   onNavigate,
 }: SidebarContentProps) {
   const { profile, signOut } = useAuth()
+  const { theme, toggleTheme } = useTheme()
   const displayName = profile?.full_name?.trim() || 'Estudante'
+  const isDark = theme === 'dark'
+  const themeLabel = isDark ? 'Modo claro' : 'Modo escuro'
+  const themeAriaLabel = isDark
+    ? 'Alternar para modo claro'
+    : 'Alternar para modo escuro'
 
   return (
     <div className="flex h-full flex-col justify-between overflow-hidden bg-cream px-4 pt-7 pb-6">
@@ -56,7 +65,7 @@ function SidebarContent({
               <img
                 src={logoMark}
                 alt="Mira"
-                className="size-9 object-contain"
+                className="size-9 object-contain dark:invert dark:hue-rotate-180"
               />
             </div>
           ) : (
@@ -64,7 +73,7 @@ function SidebarContent({
               <img
                 src={logoFull}
                 alt="Mira"
-                className="h-9 w-auto object-contain"
+                className="h-9 w-auto object-contain dark:invert dark:hue-rotate-180"
               />
             </div>
           )}
@@ -118,6 +127,28 @@ function SidebarContent({
       </div>
 
       <div className="flex flex-col gap-2.5">
+        <button
+          type="button"
+          aria-label={themeAriaLabel}
+          title={themeAriaLabel}
+          onClick={toggleTheme}
+          className="flex h-[38px] w-full cursor-pointer items-center gap-3 overflow-hidden rounded-[10px] px-[13px] text-sm leading-[18px] font-medium whitespace-nowrap text-ink-muted transition-colors hover:bg-sand-100/80 hover:text-foreground"
+        >
+          {isDark ? (
+            <Sun className="size-[17px] shrink-0 stroke-[1.9]" />
+          ) : (
+            <Moon className="size-[17px] shrink-0 stroke-[1.9]" />
+          )}
+          <span
+            className={cn(
+              'transition-opacity duration-150',
+              collapsed ? 'w-0 overflow-hidden opacity-0' : 'opacity-100',
+            )}
+          >
+            {themeLabel}
+          </span>
+        </button>
+
         <button
           type="button"
           aria-label="Sair da conta"

@@ -172,7 +172,7 @@ export function WeeklySummaryAndConsistencySection({
                             ? 'border-2 border-foreground bg-white'
                             : 'bg-sand-100'),
                         cell.state === 'future' &&
-                          'border-2 border-dashed border-[#D9CC95] bg-transparent',
+                          'border-2 border-dashed border-[#D9CC95] bg-transparent dark:border-[#5C5338]',
                       )}
                     />
                   ))}

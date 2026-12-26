@@ -300,7 +300,7 @@ export function LibraryPage() {
                         {/* Prateleira visual */}
                         <div
                           aria-hidden
-                          className="mt-3 h-3 w-full rounded-full bg-gradient-to-b from-[#ECE4D1] to-[#E0D5BC] shadow-[0_4px_10px_rgba(36,33,26,0.06)]"
+                          className="mt-3 h-3 w-full rounded-full bg-gradient-to-b from-[#ECE4D1] to-[#E0D5BC] shadow-[0_4px_10px_rgba(36,33,26,0.06)] dark:from-[#302B23] dark:to-[#24201A] dark:shadow-[0_4px_10px_rgba(0,0,0,0.35)]"
                         />
 
                         {/* Metadados abaixo da prateleira */}

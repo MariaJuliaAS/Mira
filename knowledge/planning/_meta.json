@@ -1,7 +1,7 @@
 {
   "area": "planning",
   "schema_version": 1,
-  "generated_at": "2026-12-25T01:24:00Z",
+  "generated_at": "2026-12-26T18:23:00Z",
   "tasks": {
     "2026-12-21-study-planning": {
       "title": "Planejamento de Estudos (Fase 5)",
@@ -95,6 +95,21 @@
         "slices/S1-session-audio-controls.md"
       ],
       "updated": "2026-12-24"
+    },
+    "2026-12-26-dark-light-mode": {
+      "title": "Modo Escuro e Claro",
+      "status": "building",
+      "covers": ["theme", "dark-mode", "light-mode", "appearance", "user-settings"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-centralized-dark-css-bridge.md",
+        "adr/002-isolated-theme-provider-dual-persistence.md",
+        "slices/S0-theme-foundation-and-tokens.md",
+        "slices/S1-theme-controls-and-sync.md",
+        "slices/S2-dark-surface-polish-charts-and-auth.md"
+      ],
+      "updated": "2026-12-26"
     }
   }
 }

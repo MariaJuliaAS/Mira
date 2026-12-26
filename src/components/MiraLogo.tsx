@@ -10,7 +10,7 @@ export function MiraLogo({ className }: MiraLogoProps) {
     <img
       src={logoFull}
       alt="Mira"
-      className={cn('h-9 w-auto shrink-0 object-contain', className)}
+      className={cn('h-9 w-auto shrink-0 object-contain dark:invert dark:hue-rotate-180', className)}
     />
   )
 }

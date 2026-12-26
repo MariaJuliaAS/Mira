@@ -1,5 +1,6 @@
 import { useAuth } from '@/features/auth/context/AuthContext'
 import { AccountSecuritySection } from '../components/AccountSecuritySection'
+import { AppearanceSection } from '../components/AppearanceSection'
 import { PersonalInfoSection } from '../components/PersonalInfoSection'
 import { ProfileSummaryCard } from '../components/ProfileSummaryCard'
 import { StudyGoalsSection } from '../components/StudyGoalsSection'
@@ -34,7 +35,7 @@ export function ProfileSettingsPage() {
           Perfil e configurações
         </h1>
         <p className="text-[15px] leading-[22px] text-ink-muted sm:text-[17px]">
-          Gerencie seus dados pessoais, metas de estudo e segurança da conta.
+          Gerencie seus dados pessoais, metas de estudo, aparência e segurança da conta.
         </p>
       </header>
 
@@ -74,6 +75,8 @@ export function ProfileSettingsPage() {
               onGoalsUpdated={handleGoalsUpdated}
             />
           </div>
+
+          <AppearanceSection />
 
           <AccountSecuritySection summaryStats={summary} />
         </div>

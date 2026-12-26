@@ -75,16 +75,16 @@ export const ACTIVITY_COLOR_GROUPS: {
     label: 'Prática',
     dotClass: 'bg-[#6C8199]',
     borderClass: 'border-l-[#6C8199]',
-    bgClass: 'bg-[#E6ECF2]',
-    chipBgClass: 'bg-[#E6ECF2]',
+    bgClass: 'bg-[#E6ECF2] dark:bg-[#232D38]',
+    chipBgClass: 'bg-[#E6ECF2] dark:bg-[#232D38]',
   },
   {
     id: 'mock_exam',
     label: 'Simulado',
     dotClass: 'bg-[#7B6FA3]',
     borderClass: 'border-l-[#7B6FA3]',
-    bgClass: 'bg-[#EEEBF5]',
-    chipBgClass: 'bg-[#EEEBF5]',
+    bgClass: 'bg-[#EEEBF5] dark:bg-[#2A2538]',
+    chipBgClass: 'bg-[#EEEBF5] dark:bg-[#2A2538]',
   },
 ]
 

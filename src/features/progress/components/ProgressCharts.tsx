@@ -11,40 +11,58 @@ import {
   type Plugin,
 } from 'chart.js'
 import { Bar, Line } from 'react-chartjs-2'
+import { useTheme } from '@/features/theme/context'
 import type { AccuracyPoint, HoursEvolutionPoint, ReadingEvolutionPoint } from '../types'
 import { formatMinutesLabel } from '../utils/progress'
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, PointElement, LineElement, Tooltip)
 
-const barLabelsPlugin: Plugin<'bar'> = {
-  id: 'miraBarLabels',
-  afterDatasetsDraw(chart) {
-    const { ctx } = chart
-    const meta = chart.getDatasetMeta(0)
-    const raw = chart.data.datasets[0]?.data ?? []
-    ctx.save()
-    ctx.font = '600 11px "Inter Variable", system-ui, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'bottom'
-    meta.data.forEach((bar, i) => {
-      const minutes = Number(raw[i] ?? 0)
-      const point = bar.tooltipPosition(true)
-      if (point.x === null) return
-      ctx.fillStyle = minutes > 0 ? '#24211A' : '#9A9584'
-      ctx.fillText(formatMinutesLabel(minutes), point.x, bar.y - 6)
-    })
-    ctx.restore()
-  },
+function createBarLabelsPlugin(
+  id: string,
+  isDark: boolean,
+  formatValue: (value: number) => string,
+): Plugin<'bar'> {
+  return {
+    id,
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart
+      const meta = chart.getDatasetMeta(0)
+      const raw = chart.data.datasets[0]?.data ?? []
+      ctx.save()
+      ctx.font = '600 11px "Inter Variable", system-ui, sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'bottom'
+      meta.data.forEach((bar, i) => {
+        const value = Number(raw[i] ?? 0)
+        const point = bar.tooltipPosition(true)
+        if (point.x === null) return
+        ctx.fillStyle =
+          value > 0 ? (isDark ? '#F4EFE4' : '#24211A') : isDark ? '#8C8577' : '#9A9584'
+        ctx.fillText(formatValue(value), point.x, bar.y - 6)
+      })
+      ctx.restore()
+    },
+  }
 }
 
 export function HoursEvolutionBarChart({ points }: { points: HoursEvolutionPoint[] }) {
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
+
+  const plugins = useMemo(
+    () => [createBarLabelsPlugin('miraBarLabels', isDark, formatMinutesLabel)],
+    [isDark],
+  )
+
   const data = useMemo(
     () => ({
       labels: points.map((p) => p.label),
       datasets: [
         {
           data: points.map((p) => p.minutes),
-          backgroundColor: points.map((p) => (p.isCurrent ? '#EBCB5F' : '#F5E1A0')),
+          backgroundColor: points.map((p) =>
+            p.isCurrent ? (isDark ? '#DFBE5B' : '#EBCB5F') : isDark ? '#E9CE7C' : '#F5E1A0',
+          ),
           hoverBackgroundColor: points.map((p) => (p.isCurrent ? '#E3B93F' : '#EBCB5F')),
           borderRadius: 8,
           borderSkipped: false as const,
@@ -53,7 +71,7 @@ export function HoursEvolutionBarChart({ points }: { points: HoursEvolutionPoint
         },
       ],
     }),
-    [points],
+    [points, isDark],
   )
 
   const options = useMemo<ChartOptions<'bar'>>(
@@ -64,9 +82,9 @@ export function HoursEvolutionBarChart({ points }: { points: HoursEvolutionPoint
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#24211A',
-          titleColor: '#FFFDF6',
-          bodyColor: '#F5E1A0',
+          backgroundColor: isDark ? '#24201A' : '#24211A',
+          titleColor: isDark ? '#F4EFE4' : '#FFFDF6',
+          bodyColor: isDark ? '#E9CE7C' : '#F5E1A0',
           padding: 10,
           cornerRadius: 10,
           displayColors: false,
@@ -81,7 +99,14 @@ export function HoursEvolutionBarChart({ points }: { points: HoursEvolutionPoint
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: (ctx) => (points[ctx.index]?.isCurrent ? '#24211A' : '#7B7667'),
+            color: (ctx) =>
+              points[ctx.index]?.isCurrent
+                ? isDark
+                  ? '#F4EFE4'
+                  : '#24211A'
+                : isDark
+                  ? '#B6AFA0'
+                  : '#7B7667',
             font: (ctx) => ({
               family: '"Inter Variable", system-ui, sans-serif',
               size: 11,
@@ -92,45 +117,34 @@ export function HoursEvolutionBarChart({ points }: { points: HoursEvolutionPoint
         y: { display: false, beginAtZero: true },
       },
     }),
-    [points],
+    [points, isDark],
   )
 
   return (
     <div className="relative h-[196px] w-full">
-      <Bar data={data} options={options} plugins={[barLabelsPlugin]} />
+      <Bar data={data} options={options} plugins={plugins} />
     </div>
   )
 }
 
-const readingBarLabelsPlugin: Plugin<'bar'> = {
-  id: 'miraReadingBarLabels',
-  afterDatasetsDraw(chart) {
-    const { ctx } = chart
-    const meta = chart.getDatasetMeta(0)
-    const raw = chart.data.datasets[0]?.data ?? []
-    ctx.save()
-    ctx.font = '600 11px "Inter Variable", system-ui, sans-serif'
-    ctx.textAlign = 'center'
-    ctx.textBaseline = 'bottom'
-    meta.data.forEach((bar, i) => {
-      const pages = Number(raw[i] ?? 0)
-      const point = bar.tooltipPosition(true)
-      if (point.x === null) return
-      ctx.fillStyle = pages > 0 ? '#24211A' : '#9A9584'
-      ctx.fillText(String(pages), point.x, bar.y - 6)
-    })
-    ctx.restore()
-  },
-}
-
 export function ReadingEvolutionBarChart({ points }: { points: ReadingEvolutionPoint[] }) {
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
+
+  const plugins = useMemo(
+    () => [createBarLabelsPlugin('miraReadingBarLabels', isDark, String)],
+    [isDark],
+  )
+
   const data = useMemo(
     () => ({
       labels: points.map((p) => p.label),
       datasets: [
         {
           data: points.map((p) => p.pagesRead),
-          backgroundColor: points.map((p) => (p.isCurrent ? '#EBCB5F' : '#F5E1A0')),
+          backgroundColor: points.map((p) =>
+            p.isCurrent ? (isDark ? '#DFBE5B' : '#EBCB5F') : isDark ? '#E9CE7C' : '#F5E1A0',
+          ),
           hoverBackgroundColor: points.map((p) => (p.isCurrent ? '#E3B93F' : '#EBCB5F')),
           borderRadius: 8,
           borderSkipped: false as const,
@@ -139,7 +153,7 @@ export function ReadingEvolutionBarChart({ points }: { points: ReadingEvolutionP
         },
       ],
     }),
-    [points],
+    [points, isDark],
   )
 
   const options = useMemo<ChartOptions<'bar'>>(
@@ -150,9 +164,9 @@ export function ReadingEvolutionBarChart({ points }: { points: ReadingEvolutionP
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#24211A',
-          titleColor: '#FFFDF6',
-          bodyColor: '#F5E1A0',
+          backgroundColor: isDark ? '#24201A' : '#24211A',
+          titleColor: isDark ? '#F4EFE4' : '#FFFDF6',
+          bodyColor: isDark ? '#E9CE7C' : '#F5E1A0',
           padding: 10,
           cornerRadius: 10,
           displayColors: false,
@@ -170,7 +184,14 @@ export function ReadingEvolutionBarChart({ points }: { points: ReadingEvolutionP
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: (ctx) => (points[ctx.index]?.isCurrent ? '#24211A' : '#7B7667'),
+            color: (ctx) =>
+              points[ctx.index]?.isCurrent
+                ? isDark
+                  ? '#F4EFE4'
+                  : '#24211A'
+                : isDark
+                  ? '#B6AFA0'
+                  : '#7B7667',
             font: (ctx) => ({
               family: '"Inter Variable", system-ui, sans-serif',
               size: 11,
@@ -181,37 +202,46 @@ export function ReadingEvolutionBarChart({ points }: { points: ReadingEvolutionP
         y: { display: false, beginAtZero: true },
       },
     }),
-    [points],
+    [points, isDark],
   )
 
   return (
     <div className="relative h-[196px] w-full">
-      <Bar data={data} options={options} plugins={[readingBarLabelsPlugin]} />
+      <Bar data={data} options={options} plugins={plugins} />
     </div>
   )
 }
 
 export function AccuracyEvolutionLineChart({ points }: { points: AccuracyPoint[] }) {
+  const { theme } = useTheme()
+  const isDark = theme === 'dark'
+
   const data = useMemo(
     () => ({
       labels: points.map((p) => p.label),
       datasets: [
         {
           data: points.map((p) => p.accuracyPercent),
-          borderColor: '#24211A',
+          borderColor: isDark ? '#F4EFE4' : '#24211A',
           borderWidth: 2.2,
           tension: 0,
           pointRadius: 5,
           pointHoverRadius: 7,
-          pointBorderColor: '#24211A',
+          pointBorderColor: isDark ? '#F4EFE4' : '#24211A',
           pointBorderWidth: 2,
           pointBackgroundColor: points.map((_, i) =>
-            i === points.length - 1 ? '#EBCB5F' : '#FFFFFF',
+            i === points.length - 1
+              ? isDark
+                ? '#DFBE5B'
+                : '#EBCB5F'
+              : isDark
+                ? '#201D18'
+                : '#FFFFFF',
           ),
         },
       ],
     }),
-    [points],
+    [points, isDark],
   )
 
   const options = useMemo<ChartOptions<'line'>>(
@@ -222,9 +252,9 @@ export function AccuracyEvolutionLineChart({ points }: { points: AccuracyPoint[]
       plugins: {
         legend: { display: false },
         tooltip: {
-          backgroundColor: '#24211A',
-          titleColor: '#FFFDF6',
-          bodyColor: '#F5E1A0',
+          backgroundColor: isDark ? '#24201A' : '#24211A',
+          titleColor: isDark ? '#F4EFE4' : '#FFFDF6',
+          bodyColor: isDark ? '#E9CE7C' : '#F5E1A0',
           padding: 10,
           cornerRadius: 10,
           displayColors: false,
@@ -244,7 +274,7 @@ export function AccuracyEvolutionLineChart({ points }: { points: AccuracyPoint[]
           grid: { display: false },
           border: { display: false },
           ticks: {
-            color: '#7B7667',
+            color: isDark ? '#B6AFA0' : '#7B7667',
             font: { family: '"Inter Variable", system-ui, sans-serif', size: 11, weight: 500 },
           },
         },
@@ -252,12 +282,12 @@ export function AccuracyEvolutionLineChart({ points }: { points: AccuracyPoint[]
           min: 0,
           max: 100,
           border: { display: false },
-          grid: { color: '#F0EBDD' },
+          grid: { color: isDark ? '#2A251E' : '#F0EBDD' },
           ticks: { display: false, stepSize: 25 },
         },
       },
     }),
-    [points],
+    [points, isDark],
   )
 
   return (
