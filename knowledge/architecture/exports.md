@@ -7,6 +7,8 @@ A Mira é uma aplicação SPA client-side com uma Edge Function auxiliar no Supa
 |---|---|---|
 | `/login` | `LoginPage` — autenticação de usuários existentes | `PublicOnlyRoute` (somente sem sessão; redireciona autenticados para `/`) |
 | `/signup` | `RegisterPage` — cadastro de nova conta | `PublicOnlyRoute` (somente sem sessão; redireciona autenticados para `/`) |
+| `/verificar-email` | `VerifyEmailPage` — tela pós-cadastro de confirmação de e-mail com reenvio (cooldown de 60 s) e troca de endereço | `PublicOnlyRoute` (somente sem sessão; redireciona autenticados para `/`) |
+| `/auth/callback` | `AuthCallbackPage` — processa o link de confirmação de e-mail (`verifyOtp` / sessão URL), exibe erros/expiração e redireciona para `/` | Pública (sem guard) |
 | `/` | `HomeRedirect` — redireciona para `/onboarding` ou `/dashboard` conforme `profiles.onboarding_completed_at` | `PrivateRoute` (autenticado) |
 | `/onboarding` | `OnboardingPage` — fluxo de configuração inicial em 3 etapas | `PrivateRoute` + `OnboardingOnlyRoute` (bloqueado após conclusão do onboarding) |
 | `/dashboard` | `DashboardPage` — painel principal com ações rápidas, planejamento do dia, Cantinho da Vergonha, cursos em andamento, livros em leitura, resumo semanal e consistência (dentro de `AppLayout`) | `PrivateRoute` (autenticado) |

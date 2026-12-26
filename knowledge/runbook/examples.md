@@ -83,3 +83,20 @@ await createBook({
 await softDeleteBook('<book_uuid>', '<cover_path>')
 ```
 Resultado esperado: `createBook` insere o livro em `public.books` (e opcionalmente envia a capa para `book-covers`); `softDeleteBook` chama a RPC `soft_delete_book` preservando sessões concluídas no histórico.
+
+
+## Cadastro com verificação de e-mail e reenvio (`signUp` / `resendVerificationEmail`)
+Chamado por `RegisterForm`, `VerifyEmailPage` e `LoginForm` em `src/features/auth/api.ts`:
+```ts
+const result = await signUp({
+  fullName: 'Maria Júlia Andrade',
+  email: 'maria.julia@email.com',
+  password: '<senha>',
+})
+// Quando Confirm email está ativo no Supabase:
+// result === { needsEmailConfirmation: true, email: 'maria.julia@email.com' }
+// Redireciona para /verificar-email e envia link para <origin>/auth/callback
+
+await resendVerificationEmail('maria.julia@email.com')
+```
+Resultado esperado: `signUp` envia o e-mail de confirmação via Supabase Auth (Custom SMTP Brevo) e salva `mira:pending-verification-email` em `sessionStorage`; `resendVerificationEmail` reenvia o link respeitando o cooldown de 60 s.

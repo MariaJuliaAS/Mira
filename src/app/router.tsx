@@ -6,8 +6,10 @@ import {
   PublicOnlyRoute,
 } from './guards'
 import { AppLayout } from './layouts/AppLayout'
+import { AuthCallbackPage } from '@/features/auth/pages/AuthCallbackPage'
 import { LoginPage } from '@/features/auth/pages/LoginPage'
 import { RegisterPage } from '@/features/auth/pages/RegisterPage'
+import { VerifyEmailPage } from '@/features/auth/pages/VerifyEmailPage'
 import { CourseDetailPage } from '@/features/courses/pages/CourseDetailPage'
 import { CourseFormPage } from '@/features/courses/pages/CourseFormPage'
 import { CoursesPage } from '@/features/courses/pages/CoursesPage'
@@ -31,8 +33,12 @@ export const router = createBrowserRouter([
     children: [
       { path: '/login', element: <LoginPage /> },
       { path: '/signup', element: <RegisterPage /> },
+      { path: '/verificar-email', element: <VerifyEmailPage /> },
     ],
   },
+
+  // Callback de verificação de e-mail / autenticação
+  { path: '/auth/callback', element: <AuthCallbackPage /> },
 
   // Rotas privadas (exigem autenticação — novas telas entram aqui)
   {
