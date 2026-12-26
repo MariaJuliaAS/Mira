@@ -44,12 +44,16 @@ export function RegisterForm() {
   const onSubmit = async (values: RegisterFormValues) => {
     setFormError(null)
     try {
-      await signUp({
+      const result = await signUp({
         fullName: values.fullName,
         email: values.email,
         password: values.password,
       })
-      navigate('/login', { replace: true, state: { accountCreated: true } })
+      if (result.needsEmailConfirmation) {
+        navigate('/verificar-email', { replace: true, state: { email: result.email } })
+      } else {
+        navigate('/login', { replace: true, state: { accountCreated: true } })
+      }
     } catch (error) {
       setFormError(
         error instanceof Error
