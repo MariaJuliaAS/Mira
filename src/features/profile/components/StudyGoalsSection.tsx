@@ -300,7 +300,7 @@ export function StudyGoalsSection({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-butter-500 px-6 py-2.5 text-sm font-bold text-ink transition-colors hover:bg-butter-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 py-2.5 text-sm font-bold text-primary-foreground transition-colors hover:bg-butter-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink/30 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   {isSubmitting && (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />

@@ -317,7 +317,7 @@ export function CourseFormPage() {
               {...register('title')}
             />
             {errors.title && (
-              <p className="text-xs text-destructive">{errors.title.message}</p>
+              <p role="alert" className="text-xs text-destructive">{errors.title.message}</p>
             )}
           </div>
 
@@ -341,7 +341,7 @@ export function CourseFormPage() {
                 {...register('platform')}
               />
               {errors.platform && (
-                <p className="text-xs text-destructive">{errors.platform.message}</p>
+                <p role="alert" className="text-xs text-destructive">{errors.platform.message}</p>
               )}
             </div>
 
@@ -395,7 +395,7 @@ export function CourseFormPage() {
               {...register('description')}
             />
             {errors.description && (
-              <p className="text-xs text-destructive">{errors.description.message}</p>
+              <p role="alert" className="text-xs text-destructive">{errors.description.message}</p>
             )}
           </div>
 
@@ -418,7 +418,7 @@ export function CourseFormPage() {
               {...register('accessUrl')}
             />
             {errors.accessUrl && (
-              <p className="text-xs text-destructive">{errors.accessUrl.message}</p>
+              <p role="alert" className="text-xs text-destructive">{errors.accessUrl.message}</p>
             )}
           </div>
 
@@ -459,7 +459,7 @@ export function CourseFormPage() {
                 {...register('expectedEndDate')}
               />
               {errors.expectedEndDate && (
-                <p className="text-xs text-destructive">
+                <p role="alert" className="text-xs text-destructive">
                   {errors.expectedEndDate.message}
                 </p>
               )}
@@ -495,7 +495,7 @@ export function CourseFormPage() {
                 {...register('totalLessons')}
               />
               {errors.totalLessons && (
-                <p className="text-xs text-destructive">
+                <p role="alert" className="text-xs text-destructive">
                   {errors.totalLessons.message}
                 </p>
               )}
@@ -521,7 +521,7 @@ export function CourseFormPage() {
                 {...register('totalHours')}
               />
               {errors.totalHours && (
-                <p className="text-xs text-destructive">{errors.totalHours.message}</p>
+                <p role="alert" className="text-xs text-destructive">{errors.totalHours.message}</p>
               )}
             </div>
           </div>
@@ -569,7 +569,7 @@ export function CourseFormPage() {
               ) : null}
             </div>
             {errors.completedLessons && (
-              <p className="text-xs text-destructive">
+              <p role="alert" className="text-xs text-destructive">
                 {errors.completedLessons.message}
               </p>
             )}

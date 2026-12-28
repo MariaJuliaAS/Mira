@@ -65,6 +65,8 @@ function SidebarContent({
               <img
                 src={logoMark}
                 alt="Mira"
+                width={36}
+                height={36}
                 className="size-9 object-contain dark:invert dark:hue-rotate-180"
               />
             </div>
@@ -73,6 +75,8 @@ function SidebarContent({
               <img
                 src={logoFull}
                 alt="Mira"
+                width={108}
+                height={36}
                 className="h-9 w-auto object-contain dark:invert dark:hue-rotate-180"
               />
             </div>
@@ -228,6 +232,17 @@ export function Sidebar() {
 
   useEffect(() => clearHoverTimer, [])
 
+  useEffect(() => {
+    if (!mobileOpen) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setMobileOpen(false)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [mobileOpen])
+
   const handleMouseEnter = () => {
     if (isPinned || suppressHoverUntilLeaveRef.current) return
     clearHoverTimer()
@@ -303,7 +318,10 @@ export function Sidebar() {
         <img
           src={logoFull}
           alt="Mira"
-          className="h-9 w-auto shrink-0 object-contain"
+          width={108}
+          height={36}
+          loading="lazy"
+          className="h-9 w-auto shrink-0 object-contain dark:invert dark:hue-rotate-180"
         />
         <button
           type="button"

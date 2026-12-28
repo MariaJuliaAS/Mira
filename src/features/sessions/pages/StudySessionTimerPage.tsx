@@ -54,6 +54,62 @@ const EMPTY_LOOKUP: SessionEntityLookup = {
 const selectFieldClass =
   'h-12 w-full appearance-none rounded-full border border-border bg-white pr-10 pl-4 text-sm font-medium text-foreground outline-none transition-colors hover:border-border-strong focus:border-foreground'
 
+interface FinalizeSnapshot {
+  trackedSeconds: number
+  endedAtIso: string
+}
+
+function getFinalizeSnapshotKey(sessionId: string): string {
+  return `mira:session-finalize-snapshot:${sessionId}`
+}
+
+function getFinalizeDraftKey(sessionId: string): string {
+  return `mira:session-finalize-draft:${sessionId}`
+}
+
+function readFinalizeSnapshot(sessionId: string): FinalizeSnapshot | null {
+  try {
+    const raw = window.sessionStorage.getItem(getFinalizeSnapshotKey(sessionId))
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<FinalizeSnapshot>
+    if (
+      typeof parsed.trackedSeconds === 'number' &&
+      typeof parsed.endedAtIso === 'string'
+    ) {
+      return {
+        trackedSeconds: parsed.trackedSeconds,
+        endedAtIso: parsed.endedAtIso,
+      }
+    }
+    return null
+  } catch {
+    return null
+  }
+}
+
+function saveFinalizeSnapshot(
+  sessionId: string,
+  snapshot: FinalizeSnapshot,
+): void {
+  try {
+    window.sessionStorage.setItem(
+      getFinalizeSnapshotKey(sessionId),
+      JSON.stringify(snapshot),
+    )
+  } catch {
+    // Ignore storage quota or private mode errors
+  }
+}
+
+function clearFinalizeStorage(sessionId: string): void {
+  try {
+    window.sessionStorage.removeItem(getFinalizeSnapshotKey(sessionId))
+    window.sessionStorage.removeItem(getFinalizeDraftKey(sessionId))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function StudySessionTimerPage() {
   const navigate = useNavigate()
   const { profile } = useAuth()
@@ -110,6 +166,12 @@ export function StudySessionTimerPage() {
       .then(([activeSess, activities, refs, weekSessions]) => {
         if (!active) return
         setActiveSession(activeSess)
+        if (activeSess) {
+          const restored = readFinalizeSnapshot(activeSess.id)
+          if (restored) {
+            setFinalizingSnapshot(restored)
+          }
+        }
         setOpenActivities(activities)
         setLookup(refs)
         const totalMin = weekSessions.reduce(
@@ -249,6 +311,7 @@ export function StudySessionTimerPage() {
     setIsBusy(true)
     setActionError(null)
     try {
+      clearFinalizeStorage(activeSession.id)
       const updated = await resumeStudySession(activeSession.id)
       setNowMs(Date.now())
       setActiveSession(updated)
@@ -273,11 +336,13 @@ export function StudySessionTimerPage() {
       }
       const snapshotNow = Date.now()
       const elapsed = computeElapsedSeconds(current, snapshotNow)
-      ambientAudio.reset()
-      setFinalizingSnapshot({
+      const snapshot: FinalizeSnapshot = {
         trackedSeconds: elapsed,
         endedAtIso: new Date(snapshotNow).toISOString(),
-      })
+      }
+      ambientAudio.reset()
+      saveFinalizeSnapshot(current.id, snapshot)
+      setFinalizingSnapshot(snapshot)
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : 'Não foi possível finalizar a sessão.',
@@ -296,8 +361,14 @@ export function StudySessionTimerPage() {
         endedAtIso={finalizingSnapshot.endedAtIso}
         timezone={profile?.timezone}
         lookup={lookup}
-        onSaved={(saved) => navigate(`/sessoes/${saved.id}`, { replace: true })}
-        onDiscarded={() => navigate('/sessoes', { replace: true })}
+        onSaved={(saved) => {
+          clearFinalizeStorage(activeSession.id)
+          navigate(`/sessoes/${saved.id}`, { replace: true })
+        }}
+        onDiscarded={() => {
+          clearFinalizeStorage(activeSession.id)
+          navigate('/sessoes', { replace: true })
+        }}
       />
     )
   }

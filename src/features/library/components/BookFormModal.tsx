@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Trash2, X } from 'lucide-react'
+import { ChevronDown, Trash2, X } from 'lucide-react'
 import { cn } from 'cn'
 import { Modal } from '@/components/ui/modal'
 import { useCourses } from '@/features/courses/hooks/useCourses'
@@ -207,32 +207,40 @@ export function BookFormModal({
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            <label
+              htmlFor="book-title"
+              className="mb-1.5 block text-xs font-semibold text-foreground"
+            >
               Título do livro
             </label>
             <input
+              id="book-title"
               type="text"
               placeholder="Ex.: Código Limpo"
               {...register('title')}
               className="h-11 w-full rounded-[12px] border border-border bg-white px-3.5 text-sm text-foreground outline-none focus:border-foreground"
             />
             {errors.title && (
-              <p className="mt-1 text-xs text-danger">{errors.title.message}</p>
+              <p role="alert" className="mt-1 text-xs text-danger">{errors.title.message}</p>
             )}
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            <label
+              htmlFor="book-author"
+              className="mb-1.5 block text-xs font-semibold text-foreground"
+            >
               Autor
             </label>
             <input
+              id="book-author"
               type="text"
               placeholder="Ex.: Robert C. Martin"
               {...register('author')}
               className="h-11 w-full rounded-[12px] border border-border bg-white px-3.5 text-sm text-foreground outline-none focus:border-foreground"
             />
             {errors.author && (
-              <p className="mt-1 text-xs text-danger">{errors.author.message}</p>
+              <p role="alert" className="mt-1 text-xs text-danger">{errors.author.message}</p>
             )}
           </div>
 
@@ -272,10 +280,14 @@ export function BookFormModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-foreground">
+              <label
+                htmlFor="book-total-pages"
+                className="mb-1.5 block text-xs font-semibold text-foreground"
+              >
                 Total de páginas
               </label>
               <input
+                id="book-total-pages"
                 type="number"
                 min={1}
                 placeholder="425"
@@ -283,7 +295,7 @@ export function BookFormModal({
                 className="h-11 w-full rounded-[12px] border border-border bg-white px-3.5 text-sm text-foreground outline-none focus:border-foreground"
               />
               {errors.total_pages && (
-                <p className="mt-1 text-xs text-danger">
+                <p role="alert" className="mt-1 text-xs text-danger">
                   {errors.total_pages.message}
                 </p>
               )}
@@ -353,37 +365,57 @@ export function BookFormModal({
           {(goals.length > 0 || courses.length > 0) && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                <label
+                  htmlFor="book-course-id"
+                  className="mb-1.5 block text-xs font-semibold text-foreground"
+                >
                   Curso (opcional)
                 </label>
-                <select
-                  {...register('course_id')}
-                  className="h-10 w-full rounded-[12px] border border-border bg-white px-3 text-xs text-foreground outline-none focus:border-foreground"
-                >
-                  <option value="">Nenhum curso</option>
-                  {courses.map((course) => (
-                    <option key={course.id} value={course.id}>
-                      {course.title}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    id="book-course-id"
+                    {...register('course_id')}
+                    className="h-10 w-full appearance-none rounded-[12px] border border-border bg-white pr-9 pl-3 text-xs text-foreground outline-none focus:border-foreground"
+                  >
+                    <option value="">Nenhum curso</option>
+                    {courses.map((course) => (
+                      <option key={course.id} value={course.id}>
+                        {course.title}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden
+                    className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-ink-muted"
+                  />
+                </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                <label
+                  htmlFor="book-goal-id"
+                  className="mb-1.5 block text-xs font-semibold text-foreground"
+                >
                   Objetivo (opcional)
                 </label>
-                <select
-                  {...register('goal_id')}
-                  className="h-10 w-full rounded-[12px] border border-border bg-white px-3 text-xs text-foreground outline-none focus:border-foreground"
-                >
-                  <option value="">Nenhum objetivo</option>
-                  {goals.map((goal) => (
-                    <option key={goal.id} value={goal.id}>
-                      {goal.title}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    id="book-goal-id"
+                    {...register('goal_id')}
+                    className="h-10 w-full appearance-none rounded-[12px] border border-border bg-white pr-9 pl-3 text-xs text-foreground outline-none focus:border-foreground"
+                  >
+                    <option value="">Nenhum objetivo</option>
+                    {goals.map((goal) => (
+                      <option key={goal.id} value={goal.id}>
+                        {goal.title}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden
+                    className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-ink-muted"
+                  />
+                </div>
               </div>
             </div>
           )}
@@ -391,10 +423,14 @@ export function BookFormModal({
           {watchedStatus !== 'want_to_read' && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                <label
+                  htmlFor="book-started-at"
+                  className="mb-1.5 block text-xs font-semibold text-foreground"
+                >
                   Data de início (opcional)
                 </label>
                 <input
+                  id="book-started-at"
                   type="date"
                   {...register('started_at')}
                   className="h-10 w-full rounded-[12px] border border-border bg-white px-3 text-xs text-foreground outline-none focus:border-foreground"
@@ -403,16 +439,20 @@ export function BookFormModal({
 
               {watchedStatus === 'finished' && (
                 <div>
-                  <label className="mb-1.5 block text-xs font-semibold text-foreground">
+                  <label
+                    htmlFor="book-finished-at"
+                    className="mb-1.5 block text-xs font-semibold text-foreground"
+                  >
                     Data de conclusão (opcional)
                   </label>
                   <input
+                    id="book-finished-at"
                     type="date"
                     {...register('finished_at')}
                     className="h-10 w-full rounded-[12px] border border-border bg-white px-3 text-xs text-foreground outline-none focus:border-foreground"
                   />
                   {errors.finished_at && (
-                    <p className="mt-1 text-xs text-danger">
+                    <p role="alert" className="mt-1 text-xs text-danger">
                       {errors.finished_at.message}
                     </p>
                   )}
@@ -422,24 +462,28 @@ export function BookFormModal({
           )}
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-foreground">
+            <label
+              htmlFor="book-description"
+              className="mb-1.5 block text-xs font-semibold text-foreground"
+            >
               Descrição
             </label>
             <textarea
+              id="book-description"
               rows={3}
               placeholder="Boas práticas, edição ou por que você quer ler este livro."
               {...register('description')}
               className="w-full rounded-[12px] border border-border bg-white p-3.5 text-sm text-foreground outline-none focus:border-foreground"
             />
             {errors.description && (
-              <p className="mt-1 text-xs text-danger">
+              <p role="alert" className="mt-1 text-xs text-danger">
                 {errors.description.message}
               </p>
             )}
           </div>
 
           {submitError && (
-            <p className="rounded-[12px] bg-danger-bg px-3.5 py-2.5 text-xs font-medium text-danger">
+            <p role="alert" className="rounded-[12px] bg-danger-bg px-3.5 py-2.5 text-xs font-medium text-danger">
               {submitError}
             </p>
           )}
