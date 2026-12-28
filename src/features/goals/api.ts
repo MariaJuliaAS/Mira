@@ -1,3 +1,4 @@
+import { assertRateLimit } from '@/lib/rateLimit'
 import { supabase } from '@/lib/supabase'
 import type {
   CreateGoalInput,
@@ -63,6 +64,7 @@ export async function getGoalById(goalId: string): Promise<Goal | null> {
 }
 
 export async function createGoal(input: CreateGoalInput): Promise<Goal> {
+  assertRateLimit('goals:create', { maxRequests: 15, windowMs: 60_000 })
   const { data, error } = await supabase
     .from('goals')
     .insert({

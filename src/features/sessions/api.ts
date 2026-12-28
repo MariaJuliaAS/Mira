@@ -1,3 +1,4 @@
+import { assertRateLimit } from '@/lib/rateLimit'
 import { supabase } from '@/lib/supabase'
 import type { Activity, ActivityPriority, ActivityRow, ActivityStatus, ActivityType } from '@/features/planning/types'
 import type {
@@ -303,6 +304,7 @@ export async function listSessionReferenceEntities(): Promise<SessionEntityLooku
 export async function startStudySession(
   input: StartStudySessionInput,
 ): Promise<StudySession> {
+  assertRateLimit('sessions:start', { maxRequests: 15, windowMs: 60_000 })
   const { data, error } = await supabase.rpc('start_study_session', {
     p_goal_id: input.goal_id || undefined,
     p_course_id: input.course_id || undefined,
@@ -352,6 +354,7 @@ export async function resumeStudySession(sessionId: string): Promise<StudySessio
 export async function completeStudySession(
   input: CompleteStudySessionInput,
 ): Promise<StudySession> {
+  assertRateLimit('sessions:complete', { maxRequests: 15, windowMs: 60_000 })
   const { data, error } = await supabase.rpc('complete_study_session', {
     p_session_id: input.session_id,
     p_duration_minutes: input.duration_minutes,

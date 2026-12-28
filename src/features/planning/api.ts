@@ -1,3 +1,4 @@
+import { assertRateLimit } from '@/lib/rateLimit'
 import { supabase } from '@/lib/supabase'
 import type { TablesUpdate } from '@/types/database'
 import type {
@@ -136,6 +137,7 @@ export async function getActivityById(activityId: string): Promise<Activity | nu
 }
 
 export async function createActivity(input: CreateActivityInput): Promise<Activity> {
+  assertRateLimit('planning:create-activity', { maxRequests: 20, windowMs: 60_000 })
   const { data, error } = await supabase
     .from('activities')
     .insert({

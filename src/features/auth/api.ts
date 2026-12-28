@@ -1,3 +1,4 @@
+import { assertRateLimit } from '@/lib/rateLimit'
 import { setRememberMe, supabase } from '@/lib/supabase'
 import type { Tables } from '@/types/database'
 import { AuthApiError, createAuthApiError } from './errors'
@@ -54,6 +55,7 @@ export function clearPendingVerificationEmail(): void {
 }
 
 export async function signUp({ fullName, email, password }: SignUpInput): Promise<SignUpResult> {
+  assertRateLimit('auth:signup', { maxRequests: 3, windowMs: 5 * 60_000 })
   const trimmedEmail = email.trim()
 
   const { data, error } = await supabase.auth.signUp({
@@ -86,6 +88,15 @@ export async function signUp({ fullName, email, password }: SignUpInput): Promis
 }
 
 export async function signIn({ email, password, remember }: SignInInput) {
+  const normalizedEmail = email.trim().toLowerCase()
+  assertRateLimit('auth:signin:global', { maxRequests: 10, windowMs: 60_000 })
+  if (normalizedEmail) {
+    assertRateLimit(`auth:signin:${normalizedEmail}`, {
+      maxRequests: 5,
+      windowMs: 60_000,
+    })
+  }
+
   setRememberMe(remember)
 
   const { data, error } = await supabase.auth.signInWithPassword({
@@ -101,6 +112,14 @@ export async function signIn({ email, password, remember }: SignInInput) {
 }
 
 export async function resendVerificationEmail(email: string): Promise<void> {
+  const normalizedEmail = email.trim().toLowerCase()
+  if (normalizedEmail) {
+    assertRateLimit(`auth:resend:${normalizedEmail}`, {
+      maxRequests: 1,
+      windowMs: 60_000,
+    })
+  }
+
   const { error } = await supabase.auth.resend({
     type: 'signup',
     email: email.trim(),
