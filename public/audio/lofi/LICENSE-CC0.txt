@@ -1,0 +1,8 @@
+Source: https://github.com/btahir/open-lofi
+License: CC0 1.0 Universal (Public Domain — commercial use allowed, no attribution required)
+
+Tracks included:
+- track-1.mp3: dusk-between-stoops.mp3 (2687238 bytes)
+- track-2.mp3: dust-on-the-morning-keys.mp3 (3244566 bytes)
+- track-3.mp3: glow-on-the-overpass.mp3 (3066246 bytes)
+- track-4.mp3: porchlight-golden-hour.mp3 (2799942 bytes)

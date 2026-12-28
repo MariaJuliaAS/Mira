@@ -1,0 +1,115 @@
+{
+  "area": "planning",
+  "schema_version": 1,
+  "generated_at": "2026-12-26T18:23:00Z",
+  "tasks": {
+    "2026-12-21-study-planning": {
+      "title": "Planejamento de Estudos (Fase 5)",
+      "status": "refined",
+      "covers": ["study-planning", "activities", "weekly-calendar", "reschedule", "goal-course-deletion"],
+      "files": ["prd.md"],
+      "updated": "2026-12-21"
+    },
+    "2026-12-22-study-sessions": {
+      "title": "Sessões de Estudo",
+      "status": "refined",
+      "covers": ["study-sessions", "timer", "study-history", "session-metrics", "activities-integration"],
+      "files": ["prd.md"],
+      "updated": "2026-12-22"
+    },
+    "2026-12-23-progress-consistency-reports": {
+      "title": "Progresso — Consistência, Evolução e Relatórios",
+      "status": "building",
+      "covers": ["progress", "consistency", "streaks", "performance-reports", "hours-evolution", "questions-accuracy"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-client-side-progress-aggregation.md",
+        "adr/002-native-svg-tailwind-charts.md",
+        "slices/S0-progress-foundation.md",
+        "slices/S1-consistency-view.md",
+        "slices/S2-performance-reports-view.md"
+      ],
+      "updated": "2026-12-23"
+    },
+    "2026-12-23-profile-settings": {
+      "title": "Perfil e Configurações",
+      "status": "building",
+      "covers": ["profile", "settings", "avatar", "study-goals", "account-deletion"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-account-deletion-edge-function.md",
+        "adr/002-private-avatars-bucket-versioned-path.md",
+        "slices/S0-profile-foundation.md",
+        "slices/S1-profile-summary-and-personal-info.md",
+        "slices/S2-study-goals-editing.md",
+        "slices/S3-account-deletion.md"
+      ],
+      "updated": "2026-12-24"
+    },
+    "2026-12-24-library-books": {
+      "title": "Minha Biblioteca",
+      "status": "building",
+      "covers": ["library", "books", "reading-progress", "sessions-integration", "goals-courses-links", "progress-reading"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-atomic-session-book-sync-rpcs.md",
+        "adr/002-dedicated-book-covers-bucket.md",
+        "slices/S0-library-foundation.md",
+        "slices/S1-library-pages-and-crud.md",
+        "slices/S2-goal-course-linked-books.md",
+        "slices/S3-sessions-book-integration.md",
+        "slices/S4-progress-reading-evolution.md"
+      ],
+      "updated": "2026-12-24"
+    },
+    "2026-12-24-dashboard": {
+      "title": "Dashboard",
+      "status": "building",
+      "covers": ["dashboard", "daily-planning", "overdue-activities", "courses-books-summary", "weekly-consistency"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-dedicated-dashboard-aggregator-and-progress-reuse.md",
+        "adr/002-consistency-streak-unit-alignment.md",
+        "slices/S0-dashboard-foundation.md",
+        "slices/S1-quick-actions-and-daily-planning.md",
+        "slices/S2-shame-corner.md",
+        "slices/S3-courses-books-and-weekly-consistency.md",
+        "slices/S4-dashboard-page-assembly.md"
+      ],
+      "updated": "2026-12-24"
+    },
+    "2026-12-24-session-ambient-audio": {
+      "title": "Áudio Ambiente na Sessão de Estudo",
+      "status": "building",
+      "covers": ["study-sessions", "ambient-audio", "lofi", "brown-noise", "focus-mode"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-procedural-web-audio-engine.md",
+        "adr/002-youtube-iframe-lofi-hybrid-engine.md",
+        "slices/S0-ambient-audio-engine.md",
+        "slices/S1-session-audio-controls.md"
+      ],
+      "updated": "2026-12-24"
+    },
+    "2026-12-26-dark-light-mode": {
+      "title": "Modo Escuro e Claro",
+      "status": "building",
+      "covers": ["theme", "dark-mode", "light-mode", "appearance", "user-settings"],
+      "files": [
+        "prd.md",
+        "plan.md",
+        "adr/001-centralized-dark-css-bridge.md",
+        "adr/002-isolated-theme-provider-dual-persistence.md",
+        "slices/S0-theme-foundation-and-tokens.md",
+        "slices/S1-theme-controls-and-sync.md",
+        "slices/S2-dark-surface-polish-charts-and-auth.md"
+      ],
+      "updated": "2026-12-26"
+    }
+  }
+}

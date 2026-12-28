@@ -1,0 +1,35 @@
+{
+  "area": "architecture",
+  "files": {
+    "overview.md": {
+      "covers": ["overview", "c4", "architecture", "spa", "supabase", "email-verification", "dashboard", "library", "books", "progress", "chartjs", "profile-settings", "edge-functions", "avatars", "ambient-audio", "dark-light-mode"],
+      "sources": ["package.json", "index.html", "src/app/App.tsx", "src/app/router.tsx", "src/app/Providers.tsx", "src/app/layouts/AppLayout.tsx", "supabase/functions/delete-account/index.ts", "src/features/library/api.ts", "src/features/dashboard/api.ts", "src/features/sessions/audio/SessionAmbientAudioProvider.tsx", "src/features/sessions/audio/ambientAudioEngine.ts", "src/features/theme/ThemeProvider.tsx"],
+      "source_hash": "3f6ac14cf26b",
+      "updated": "2026-12-26"
+    },
+    "exports.md": {
+      "covers": ["ui-routes", "routing", "route-guards", "navigation", "email-verification", "dashboard", "library", "progress", "profile-settings", "edge-functions", "delete-account", "dark-light-mode"],
+      "sources": ["src/app/router.tsx", "src/app/guards.tsx", "src/components/Sidebar.tsx", "supabase/functions/delete-account/index.ts", "src/features/dashboard/pages/DashboardPage.tsx", "src/features/auth/pages/VerifyEmailPage.tsx", "src/features/auth/pages/AuthCallbackPage.tsx"],
+      "source_hash": "e3b0c44298fc",
+      "updated": "2026-12-26"
+    },
+    "dependencies.md": {
+      "covers": ["supabase-postgres", "supabase-auth", "email-verification", "brevo-smtp", "supabase-storage", "course-covers", "book-covers", "avatars", "supabase-edge-functions", "browser-storage", "theme-storage"],
+      "sources": ["package.json", "src/lib/supabase.ts", "src/features/auth/api.ts", "src/features/courses/api.ts", "src/features/library/api.ts", "src/features/profile/api.ts", "src/features/profile/avatar.ts", "supabase/functions/delete-account/index.ts", "src/features/theme/storage.ts"],
+      "source_hash": "bca60f92be81",
+      "updated": "2026-12-26"
+    },
+    "data.md": {
+      "covers": ["profiles", "goals", "courses", "books", "library", "activities", "study-planning", "study-sessions", "study-goal-history", "user-settings", "rpc", "soft-delete", "migrations", "account-deletion"],
+      "sources": ["src/types/database.ts", "src/features/goals/api.ts", "src/features/courses/api.ts", "src/features/library/api.ts", "src/features/onboarding/api.ts", "src/features/planning/api.ts", "src/features/sessions/api.ts", "src/features/progress/api.ts", "src/features/profile/api.ts", "supabase/functions/delete-account/index.ts", "src/features/theme/api.ts"],
+      "source_hash": "e3b0c44298fc",
+      "updated": "2026-12-26"
+    },
+    "config.md": {
+      "covers": ["env-vars", "edge-function-env", "vite", "typescript", "eslint", "shadcn", "tailwind-theme", "dark-mode"],
+      "sources": ["src/lib/supabase.ts", "vite.config.ts", "components.json", "eslint.config.js", "tsconfig.app.json", "src/index.css", "supabase/functions/delete-account/index.ts", "index.html"],
+      "source_hash": "9b3a2bd06df9",
+      "updated": "2026-12-26"
+    }
+  }
+}

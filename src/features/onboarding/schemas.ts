@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { formatMonthShortPt } from '@/lib/date'
 
 export const DAILY_HOURS_OPTIONS = [1, 2, 3, 4, 5] as const
 export const MIN_DAILY_HOURS = 0.5
@@ -40,21 +41,6 @@ export const onboardingGoalSchema = z.object({
 
 export type OnboardingGoalValues = z.infer<typeof onboardingGoalSchema>
 
-const MONTHS_PT = [
-  'jan',
-  'fev',
-  'mar',
-  'abr',
-  'mai',
-  'jun',
-  'jul',
-  'ago',
-  'set',
-  'out',
-  'nov',
-  'dez',
-]
-
 export function computeWeeklyHours(dailyHours: number, weeklyDays: number): number {
   return Number((dailyHours * weeklyDays).toFixed(2))
 }
@@ -72,5 +58,5 @@ export function formatShortDatePt(isoDate: string): string | null {
   const parts = isoDate.split('-').map(Number)
   if (parts.length !== 3 || parts.some(Number.isNaN)) return null
   const [year, month, day] = parts
-  return `${String(day).padStart(2, '0')} ${MONTHS_PT[month - 1] ?? ''} ${year}`
+  return `${String(day).padStart(2, '0')} ${formatMonthShortPt(month - 1)} ${year}`
 }

@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom'
 import { Sidebar } from '@/components/Sidebar'
+import { FloatingAudioControls } from '@/features/sessions/components/FloatingAudioControls'
 
 export function AppLayout() {
   return (
@@ -8,6 +9,7 @@ export function AppLayout() {
       <main className="min-w-0 flex-1 bg-white">
         <Outlet />
       </main>
+      <FloatingAudioControls />
     </div>
   )
 }

@@ -130,9 +130,13 @@ export async function reactivateGoal(goalId: string): Promise<Goal> {
   return updateGoalStatus(goalId, 'active')
 }
 
-export async function softDeleteGoal(goalId: string): Promise<boolean> {
+export async function softDeleteGoal(
+  goalId: string,
+  deleteOpenActivities = false,
+): Promise<boolean> {
   const { data, error } = await supabase.rpc('soft_delete_goal', {
     p_goal_id: goalId,
+    p_delete_open_activities: deleteOpenActivities,
   })
 
   if (error) {
