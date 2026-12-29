@@ -230,7 +230,7 @@ export function ActivityFormModal({
             {...register('title')}
           />
           {errors.title && (
-            <p className="text-xs text-danger">{errors.title.message}</p>
+            <p role="alert" className="text-xs text-danger">{errors.title.message}</p>
           )}
         </div>
 
@@ -267,7 +267,7 @@ export function ActivityFormModal({
             })}
           </div>
           {errors.activityType && (
-            <p className="text-xs text-danger">{errors.activityType.message}</p>
+            <p role="alert" className="text-xs text-danger">{errors.activityType.message}</p>
           )}
         </div>
 
@@ -285,7 +285,7 @@ export function ActivityFormModal({
               {...register('scheduledDate')}
             />
             {errors.scheduledDate && (
-              <p className="text-xs text-danger">{errors.scheduledDate.message}</p>
+              <p role="alert" className="text-xs text-danger">{errors.scheduledDate.message}</p>
             )}
           </div>
 
@@ -301,7 +301,7 @@ export function ActivityFormModal({
               {...register('startTime')}
             />
             {errors.startTime && (
-              <p className="text-xs text-danger">{errors.startTime.message}</p>
+              <p role="alert" className="text-xs text-danger">{errors.startTime.message}</p>
             )}
           </div>
 
@@ -317,7 +317,7 @@ export function ActivityFormModal({
               {...register('duration')}
             />
             {errors.duration && (
-              <p className="text-xs text-danger">{errors.duration.message}</p>
+              <p role="alert" className="text-xs text-danger">{errors.duration.message}</p>
             )}
           </div>
         </div>
@@ -432,7 +432,7 @@ export function ActivityFormModal({
             {...register('description')}
           />
           {errors.description && (
-            <p className="text-xs text-danger">{errors.description.message}</p>
+            <p role="alert" className="text-xs text-danger">{errors.description.message}</p>
           )}
         </div>
 

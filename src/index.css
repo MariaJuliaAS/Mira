@@ -263,6 +263,11 @@
     color: color-mix(in srgb, var(--primary-foreground) 75%, transparent);
 }
 
+.dark .bg-butter-500.text-ink,
+.dark .bg-butter-500.text-foreground {
+    color: var(--primary-foreground);
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -272,5 +277,12 @@
   }
   html {
     @apply font-sans;
+  }
+  select.appearance-none {
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    appearance: none;
+    background-image: none;
+    line-height: normal;
   }
 }

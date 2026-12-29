@@ -1,3 +1,4 @@
+import { assertRateLimit } from '@/lib/rateLimit'
 import { supabase } from '@/lib/supabase'
 import type {
   Course,
@@ -129,6 +130,7 @@ export async function getCourseById(courseId: string): Promise<Course | null> {
 }
 
 export async function createCourse(input: CreateCourseInput): Promise<Course> {
+  assertRateLimit('courses:create', { maxRequests: 15, windowMs: 60_000 })
   const { data, error } = await supabase
     .from('courses')
     .insert({
@@ -238,6 +240,7 @@ export async function uploadCourseCover(
   courseId: string,
   file: File,
 ): Promise<Course> {
+  assertRateLimit('storage:upload-course-cover', { maxRequests: 5, windowMs: 60_000 })
   const extMap: Record<string, string> = {
     'image/jpeg': 'jpg',
     'image/png': 'png',

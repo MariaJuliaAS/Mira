@@ -160,7 +160,7 @@ export function DeleteAccountModal({
             type="button"
             onClick={handleClose}
             disabled={isSubmitting}
-            className="inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full bg-butter-500 px-6 text-[15px] font-bold text-ink transition-colors hover:bg-butter-600 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex h-[52px] w-full cursor-pointer items-center justify-center rounded-full bg-primary px-6 text-[15px] font-bold text-primary-foreground transition-colors hover:bg-butter-600 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Manter minha conta
           </button>

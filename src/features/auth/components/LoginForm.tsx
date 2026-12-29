@@ -17,7 +17,7 @@ const inputClass =
 
 function FieldError({ message }: { message?: string }) {
   if (!message) return null
-  return <p className="text-[13px] text-destructive">{message}</p>
+  return <p role="alert" className="text-[13px] text-destructive">{message}</p>
 }
 
 interface LoginLocationState {

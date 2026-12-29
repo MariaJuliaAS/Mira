@@ -186,7 +186,7 @@ export function BookDetailPage() {
         </aside>
 
         {/* Coluna direita: detalhes */}
-        <main className="flex min-w-0 flex-1 flex-col gap-6">
+        <div className="flex min-w-0 flex-1 flex-col gap-6">
           {/* Seletor rápido de estante */}
           <div className="flex flex-wrap items-center gap-2">
             {(
@@ -363,7 +363,7 @@ export function BookDetailPage() {
               className="w-full rounded-[16px] border border-line bg-cream/60 p-4 text-sm leading-[22px] text-foreground outline-none placeholder:text-ink-subtle focus:border-border-strong focus:bg-white"
             />
           </section>
-        </main>
+        </div>
       </div>
 
       <BookFormModal
