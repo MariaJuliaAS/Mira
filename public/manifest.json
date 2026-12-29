@@ -1,0 +1,17 @@
+{
+  "name": "Mira",
+  "short_name": "Mira",
+  "description": "Assistente pessoal de estudos para organizar objetivos, cursos, leituras, planejamento e sessões.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "standalone",
+  "theme_color": "#F5E1A0",
+  "background_color": "#FFFFFF",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

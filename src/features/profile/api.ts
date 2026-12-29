@@ -1,5 +1,6 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import type { Profile } from '@/features/auth/api'
+import { assertRateLimit } from '@/lib/rateLimit'
 import { supabase } from '@/lib/supabase'
 import {
   AVATAR_BUCKET,
@@ -99,6 +100,7 @@ export async function updatePersonalInfo(
   userId: string,
   input: UpdatePersonalInfoInput,
 ): Promise<Profile> {
+  assertRateLimit('profile:update-info', { maxRequests: 10, windowMs: 60_000 })
   const { data, error } = await supabase
     .from('profiles')
     .update({
@@ -122,6 +124,7 @@ export async function uploadProfileAvatar(
   file: File,
   currentAvatarPath: string | null,
 ): Promise<Profile> {
+  assertRateLimit('storage:upload-avatar', { maxRequests: 5, windowMs: 60_000 })
   const ext = EXT_BY_MIME[file.type] ?? 'jpg'
   const nextPath = `${userId}/avatar-${Date.now()}.${ext}`
 
@@ -197,6 +200,7 @@ export async function removeProfileAvatar(
 export async function updateStudyGoals(
   input: UpdateStudyGoalsInput,
 ): Promise<CurrentStudyGoals> {
+  assertRateLimit('profile:update-goals', { maxRequests: 10, windowMs: 60_000 })
   const { data, error } = await supabase.rpc('set_study_goals', {
     p_daily_hours: input.dailyHoursGoal,
     p_weekly_days: input.weeklyDaysGoal,
@@ -218,6 +222,10 @@ export async function updateStudyGoals(
 }
 
 export async function deleteAccount(password: string): Promise<DeleteAccountResult> {
+  assertRateLimit('profile:delete-account', {
+    maxRequests: 3,
+    windowMs: 5 * 60_000,
+  })
   const { data, error } = await supabase.functions.invoke<DeleteAccountResult>(
     'delete-account',
     {

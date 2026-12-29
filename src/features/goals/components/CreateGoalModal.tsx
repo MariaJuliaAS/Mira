@@ -130,7 +130,7 @@ export function CreateGoalModal({ open, onClose, onCreated }: CreateGoalModalPro
             {...register('title')}
           />
           {errors.title && (
-            <p className="text-xs text-destructive">{errors.title.message}</p>
+            <p role="alert" className="text-xs text-destructive">{errors.title.message}</p>
           )}
         </div>
 
@@ -153,7 +153,7 @@ export function CreateGoalModal({ open, onClose, onCreated }: CreateGoalModalPro
             {...register('category')}
           />
           {errors.category && (
-            <p className="text-xs text-destructive">{errors.category.message}</p>
+            <p role="alert" className="text-xs text-destructive">{errors.category.message}</p>
           )}
         </div>
 
@@ -176,7 +176,7 @@ export function CreateGoalModal({ open, onClose, onCreated }: CreateGoalModalPro
             {...register('description')}
           />
           {errors.description && (
-            <p className="text-xs text-destructive">{errors.description.message}</p>
+            <p role="alert" className="text-xs text-destructive">{errors.description.message}</p>
           )}
         </div>
 

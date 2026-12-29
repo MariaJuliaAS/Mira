@@ -1,3 +1,4 @@
+import { assertRateLimit } from '@/lib/rateLimit'
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
 
@@ -27,6 +28,7 @@ function getOnboardingErrorMessage(error: unknown): string {
 }
 
 export async function completeOnboarding(input: CompleteOnboardingInput) {
+  assertRateLimit('onboarding:complete', { maxRequests: 5, windowMs: 60_000 })
   const args: CompleteOnboardingArgs = {
     p_weekly_hours: input.weeklyHours,
     p_weekly_days: input.weeklyDays,

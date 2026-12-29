@@ -149,7 +149,7 @@ export function PersonalInfoSection({
           <button
             type="submit"
             disabled={isSubmitting}
-            className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-butter-500 px-6 text-sm font-bold text-ink transition-colors hover:bg-butter-600 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-butter-600 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ink/20 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting && (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />

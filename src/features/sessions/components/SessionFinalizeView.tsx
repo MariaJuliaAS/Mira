@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Check, Minus, Plus } from 'lucide-react'
+import { Check, ChevronDown, Minus, Plus } from 'lucide-react'
 import { useForm, useWatch } from 'react-hook-form'
 import { MiraLogo } from '@/components/MiraLogo'
 import { updateCourseCompletedLessons } from '@/features/courses/api'
@@ -35,6 +35,49 @@ interface SessionFinalizeViewProps {
 const inputBaseClass =
   'h-12 w-full rounded-[14px] border border-border bg-white px-4 text-sm font-medium text-foreground outline-none transition-colors placeholder:text-ink-subtle focus:border-foreground'
 
+interface FinalizeDraft {
+  values: Partial<FinalizeSessionFormValues>
+  lessonsToAdd: number
+}
+
+function getFinalizeDraftKey(sessionId: string): string {
+  return `mira:session-finalize-draft:${sessionId}`
+}
+
+function readFinalizeDraft(sessionId: string): FinalizeDraft | null {
+  try {
+    const raw = window.sessionStorage.getItem(getFinalizeDraftKey(sessionId))
+    if (!raw) return null
+    const parsed = JSON.parse(raw) as Partial<FinalizeDraft>
+    return {
+      values: parsed.values ?? {},
+      lessonsToAdd:
+        typeof parsed.lessonsToAdd === 'number' ? parsed.lessonsToAdd : 0,
+    }
+  } catch {
+    return null
+  }
+}
+
+function saveFinalizeDraft(sessionId: string, draft: FinalizeDraft): void {
+  try {
+    window.sessionStorage.setItem(
+      getFinalizeDraftKey(sessionId),
+      JSON.stringify(draft),
+    )
+  } catch {
+    // Ignore storage quota or private mode errors
+  }
+}
+
+function clearFinalizeDraft(sessionId: string): void {
+  try {
+    window.sessionStorage.removeItem(getFinalizeDraftKey(sessionId))
+  } catch {
+    // Ignore storage errors
+  }
+}
+
 export function SessionFinalizeView({
   session,
   trackedSeconds,
@@ -46,10 +89,11 @@ export function SessionFinalizeView({
 }: SessionFinalizeViewProps) {
   const initialMinutes = Math.floor(trackedSeconds / 60)
   const initialParts = formatDurationHoursAndMinutesParts(initialMinutes)
+  const savedDraft = useMemo(() => readFinalizeDraft(session.id), [session.id])
 
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [discardOpen, setDiscardOpen] = useState(false)
-  const [lessonsToAdd, setLessonsToAdd] = useState(0)
+  const [lessonsToAdd, setLessonsToAdd] = useState(savedDraft?.lessonsToAdd ?? 0)
 
   const linkedGoal = session.goal_id ? lookup.goalsById.get(session.goal_id) : undefined
   const linkedCourse = session.course_id
@@ -74,24 +118,44 @@ export function SessionFinalizeView({
     register,
     handleSubmit,
     control,
+    watch,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<FinalizeSessionFormValues>({
     resolver: zodResolver(finalizeSessionSchema),
     defaultValues: {
-      book_id: session.book_id ?? '',
-      content_topic: session.content_topic ?? '',
-      duration_hours: String(initialParts.hours),
-      duration_minutes: String(initialParts.minutes),
-      pages_read: '',
-      video_hours: '',
-      video_minutes: '',
-      questions_total: '',
-      questions_correct: '',
-      is_review: linkedActivity?.activity_type === 'review',
-      notes: '',
-      complete_activity: false,
+      book_id: savedDraft?.values.book_id ?? session.book_id ?? '',
+      content_topic: savedDraft?.values.content_topic ?? session.content_topic ?? '',
+      duration_hours:
+        savedDraft?.values.duration_hours ?? String(initialParts.hours),
+      duration_minutes:
+        savedDraft?.values.duration_minutes ?? String(initialParts.minutes),
+      pages_read: savedDraft?.values.pages_read ?? '',
+      video_hours: savedDraft?.values.video_hours ?? '',
+      video_minutes: savedDraft?.values.video_minutes ?? '',
+      questions_total: savedDraft?.values.questions_total ?? '',
+      questions_correct: savedDraft?.values.questions_correct ?? '',
+      is_review:
+        savedDraft?.values.is_review ??
+        linkedActivity?.activity_type === 'review',
+      notes: savedDraft?.values.notes ?? '',
+      complete_activity: savedDraft?.values.complete_activity ?? false,
     },
   })
+
+  useEffect(() => {
+    saveFinalizeDraft(session.id, {
+      values: getValues(),
+      lessonsToAdd,
+    })
+    const subscription = watch((values) => {
+      saveFinalizeDraft(session.id, {
+        values,
+        lessonsToAdd,
+      })
+    })
+    return () => subscription.unsubscribe()
+  }, [session.id, watch, getValues, lessonsToAdd])
 
   const watchedDurH = useWatch({ control, name: 'duration_hours' })
   const watchedDurM = useWatch({ control, name: 'duration_minutes' })
@@ -153,6 +217,7 @@ export function SessionFinalizeView({
           // A sessão já foi salva; eventual falha na atualização do curso não impede seguir
         }
       }
+      clearFinalizeDraft(session.id)
       onSaved(saved)
     } catch (err) {
       setSubmitError(
@@ -244,7 +309,7 @@ export function SessionFinalizeView({
                 </div>
               </div>
               {(errors.duration_hours || errors.duration_minutes) && (
-                <p className="mt-1.5 text-xs font-medium text-danger">
+                <p role="alert" className="mt-1.5 text-xs font-medium text-danger">
                   {errors.duration_hours?.message || errors.duration_minutes?.message}
                 </p>
               )}
@@ -322,7 +387,7 @@ export function SessionFinalizeView({
                   className={inputBaseClass}
                 />
                 {errors.content_topic && (
-                  <p className="mt-1 text-xs font-medium text-danger">
+                  <p role="alert" className="mt-1 text-xs font-medium text-danger">
                     {errors.content_topic.message}
                   </p>
                 )}
@@ -335,21 +400,27 @@ export function SessionFinalizeView({
                 >
                   Livro vinculado · opcional
                 </label>
-                <select
-                  id="finalize-book-id"
-                  {...register('book_id')}
-                  className={inputBaseClass}
-                >
-                  <option value="">Nenhum livro</option>
-                  {availableBooks.map((book) => (
-                    <option key={book.id} value={book.id}>
-                      {book.title}
-                      {book.status === 'reading' ? ' · Lendo' : ''}
-                      {book.status === 'want_to_read' ? ' · Quero ler' : ''}
-                      {book.deleted_at ? ' (removido)' : ''}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative">
+                  <select
+                    id="finalize-book-id"
+                    {...register('book_id')}
+                    className={`${inputBaseClass} appearance-none pr-10`}
+                  >
+                    <option value="">Nenhum livro</option>
+                    {availableBooks.map((book) => (
+                      <option key={book.id} value={book.id}>
+                        {book.title}
+                        {book.status === 'reading' ? ' · Lendo' : ''}
+                        {book.status === 'want_to_read' ? ' · Quero ler' : ''}
+                        {book.deleted_at ? ' (removido)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden
+                    className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-ink-muted"
+                  />
+                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -374,7 +445,7 @@ export function SessionFinalizeView({
                     </span>
                   </div>
                   {errors.pages_read && (
-                    <p className="mt-1 text-xs font-medium text-danger">
+                    <p role="alert" className="mt-1 text-xs font-medium text-danger">
                       {errors.pages_read.message}
                     </p>
                   )}
@@ -413,7 +484,7 @@ export function SessionFinalizeView({
                     </div>
                   </div>
                   {(errors.video_hours || errors.video_minutes) && (
-                    <p className="mt-1 text-xs font-medium text-danger">
+                    <p role="alert" className="mt-1 text-xs font-medium text-danger">
                       {errors.video_hours?.message || errors.video_minutes?.message}
                     </p>
                   )}
@@ -536,7 +607,7 @@ export function SessionFinalizeView({
                     </span>
                   </div>
                   {errors.questions_total && (
-                    <p className="mt-1 text-xs font-medium text-danger">
+                    <p role="alert" className="mt-1 text-xs font-medium text-danger">
                       {errors.questions_total.message}
                     </p>
                   )}
@@ -563,7 +634,7 @@ export function SessionFinalizeView({
                     </span>
                   </div>
                   {errors.questions_correct && (
-                    <p className="mt-1 text-xs font-medium text-danger">
+                    <p role="alert" className="mt-1 text-xs font-medium text-danger">
                       {errors.questions_correct.message}
                     </p>
                   )}
@@ -673,7 +744,7 @@ export function SessionFinalizeView({
                 className="w-full rounded-[14px] border border-border bg-white p-4 text-sm leading-[22px] text-foreground outline-none transition-colors placeholder:text-ink-subtle focus:border-foreground"
               />
               {errors.notes && (
-                <p className="text-xs font-medium text-danger">{errors.notes.message}</p>
+                <p role="alert" className="text-xs font-medium text-danger">{errors.notes.message}</p>
               )}
             </section>
 
@@ -714,7 +785,10 @@ export function SessionFinalizeView({
         sessionId={session.id}
         durationMinutes={previewDurationMinutes}
         onClose={() => setDiscardOpen(false)}
-        onDiscarded={onDiscarded}
+        onDiscarded={() => {
+          clearFinalizeDraft(session.id)
+          onDiscarded()
+        }}
       />
     </div>
   )

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { BookOpen, Plus, Search } from 'lucide-react'
+import { BookOpen, ChevronDown, Plus, Search } from 'lucide-react'
 import { cn } from 'cn'
 import { useCourses } from '@/features/courses/hooks/useCourses'
 import { useGoals } from '@/features/goals/hooks/useGoals'
@@ -167,35 +167,47 @@ export function LibraryPage() {
         {(goals.length > 0 || courses.length > 0) && (
           <div className="flex flex-wrap items-center gap-2">
             {goals.length > 0 && (
-              <select
-                value={goalFilter}
-                onChange={(e) => setGoalFilter(e.target.value)}
-                aria-label="Filtrar por objetivo"
-                className="h-8 rounded-full border border-border bg-white px-3.5 text-xs text-ink-muted outline-none focus:border-border-strong"
-              >
-                <option value="">Todos os objetivos</option>
-                {goals.map((goal) => (
-                  <option key={goal.id} value={goal.id}>
-                    {goal.title}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={goalFilter}
+                  onChange={(e) => setGoalFilter(e.target.value)}
+                  aria-label="Filtrar por objetivo"
+                  className="h-8 cursor-pointer appearance-none rounded-full border border-border bg-white pr-8 pl-3.5 text-xs text-ink-muted outline-none focus:border-border-strong"
+                >
+                  <option value="">Todos os objetivos</option>
+                  {goals.map((goal) => (
+                    <option key={goal.id} value={goal.id}>
+                      {goal.title}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden
+                  className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-ink-muted"
+                />
+              </div>
             )}
 
             {courses.length > 0 && (
-              <select
-                value={courseFilter}
-                onChange={(e) => setCourseFilter(e.target.value)}
-                aria-label="Filtrar por curso"
-                className="h-8 rounded-full border border-border bg-white px-3.5 text-xs text-ink-muted outline-none focus:border-border-strong"
-              >
-                <option value="">Todos os cursos</option>
-                {courses.map((course) => (
-                  <option key={course.id} value={course.id}>
-                    {course.title}
-                  </option>
-                ))}
-              </select>
+              <div className="relative">
+                <select
+                  value={courseFilter}
+                  onChange={(e) => setCourseFilter(e.target.value)}
+                  aria-label="Filtrar por curso"
+                  className="h-8 cursor-pointer appearance-none rounded-full border border-border bg-white pr-8 pl-3.5 text-xs text-ink-muted outline-none focus:border-border-strong"
+                >
+                  <option value="">Todos os cursos</option>
+                  {courses.map((course) => (
+                    <option key={course.id} value={course.id}>
+                      {course.title}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown
+                  aria-hidden
+                  className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-ink-muted"
+                />
+              </div>
             )}
           </div>
         )}

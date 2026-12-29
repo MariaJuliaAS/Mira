@@ -1,3 +1,4 @@
+import { assertRateLimit } from '@/lib/rateLimit'
 import { supabase } from '@/lib/supabase'
 import type {
   Book,
@@ -182,6 +183,10 @@ export async function getBookById(bookId: string): Promise<Book | null> {
 }
 
 export async function createBook(input: CreateBookInput): Promise<Book> {
+  assertRateLimit('library:create-book', { maxRequests: 15, windowMs: 60_000 })
+  if (input.coverFile) {
+    assertRateLimit('storage:upload-book-cover', { maxRequests: 5, windowMs: 60_000 })
+  }
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -250,6 +255,9 @@ export async function updateBook(
   currentBook: Book,
   input: UpdateBookInput,
 ): Promise<Book> {
+  if (input.coverFile) {
+    assertRateLimit('storage:upload-book-cover', { maxRequests: 5, windowMs: 60_000 })
+  }
   const {
     data: { user },
   } = await supabase.auth.getUser()

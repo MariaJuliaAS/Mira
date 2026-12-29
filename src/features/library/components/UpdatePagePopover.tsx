@@ -129,7 +129,7 @@ export function UpdatePagePopover({
             <button
               type="submit"
               disabled={isSaving}
-              className="rounded-full bg-butter-500 px-3.5 py-1.5 text-xs font-bold text-ink transition hover:bg-butter-600 disabled:opacity-60"
+              className="rounded-full bg-primary px-3.5 py-1.5 text-xs font-bold text-primary-foreground transition hover:bg-butter-600 disabled:opacity-60"
             >
               {isSaving ? 'Salvando...' : 'Salvar'}
             </button>

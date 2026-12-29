@@ -7,12 +7,33 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 }
 
-function jsonResponse(body: Record<string, unknown>, status: number): Response {
+const DELETE_ACCOUNT_WINDOW_MS = 10 * 60 * 1000
+const DELETE_ACCOUNT_MAX_ATTEMPTS = 5
+const deleteAttemptsByUser = new Map<string, number[]>()
+
+function checkDeleteAccountRateLimit(userId: string): number | null {
+  const now = Date.now()
+  const cutoff = now - DELETE_ACCOUNT_WINDOW_MS
+  const recent = (deleteAttemptsByUser.get(userId) ?? []).filter((ts) => ts > cutoff)
+
+  if (recent.length >= DELETE_ACCOUNT_MAX_ATTEMPTS) {
+    const oldest = recent[0] ?? now
+    deleteAttemptsByUser.set(userId, recent)
+    return Math.max(1, Math.ceil((oldest + DELETE_ACCOUNT_WINDOW_MS - now) / 1000))
+  }
+
+  recent.push(now)
+  deleteAttemptsByUser.set(userId, recent)
+  return null
+}
+
+function jsonResponse(body: Record<string, unknown>, status: number, extraHeaders?: Record<string, string>): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       ...CORS_HEADERS,
       'Content-Type': 'application/json',
+      ...extraHeaders,
     },
   })
 }
@@ -174,6 +195,18 @@ Deno.serve(async (req: Request) => {
     return jsonResponse(
       { code: 'unauthorized', error: 'Sessão inválida ou expirada.' },
       401,
+    )
+  }
+
+  const retryAfterSeconds = checkDeleteAccountRateLimit(user.id)
+  if (retryAfterSeconds !== null) {
+    return jsonResponse(
+      {
+        code: 'rate_limited',
+        error: 'Muitas tentativas seguidas. Aguarde alguns minutos antes de tentar novamente.',
+      },
+      429,
+      { 'Retry-After': String(retryAfterSeconds) },
     )
   }
 

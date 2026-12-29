@@ -29,7 +29,7 @@ interface ConsistencyTabProps {
 
 function getDayCellClasses(cell: CalendarDayCell): string {
   if (cell.state === 'studied_goal') return 'bg-butter-600 text-foreground font-bold'
-  if (cell.state === 'studied_light') return 'bg-butter-500 text-foreground font-semibold'
+  if (cell.state === 'studied_light') return 'bg-primary text-primary-foreground font-semibold'
   if (cell.state === 'future') {
     return 'border border-line-soft bg-white text-ink-disabled font-medium'
   }

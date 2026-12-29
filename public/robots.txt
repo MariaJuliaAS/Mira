@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /login
+Allow: /signup
+Disallow: /dashboard
+Disallow: /objetivos
+Disallow: /cursos
+Disallow: /biblioteca
+Disallow: /planejamento
+Disallow: /sessoes
+Disallow: /progresso
+Disallow: /perfil
+Disallow: /onboarding
+Disallow: /auth/
+
+Sitemap: https://mira-aprova.pages.dev/sitemap.xml
