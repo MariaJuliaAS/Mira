@@ -32,7 +32,7 @@ import {
 const PAGE_SIZE = 10
 
 const selectClass =
-  'h-10 appearance-none rounded-full border border-border bg-white pr-9 pl-4 text-xs font-medium text-foreground outline-none transition-colors hover:border-border-strong focus:border-foreground'
+  'h-10 w-full appearance-none truncate rounded-full border border-border bg-white pr-9 pl-4 text-xs font-medium text-foreground outline-none transition-colors hover:border-border-strong focus:border-foreground'
 
 export function SessionsPage() {
   const navigate = useNavigate()
@@ -303,7 +303,7 @@ export function SessionsPage() {
       {/* Barra de busca e filtros */}
       <section aria-label="Filtros do histórico" className="space-y-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="relative min-w-[240px] flex-1">
+          <div className="relative min-w-[200px] flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-ink-muted" />
             <input
               type="search"
@@ -317,7 +317,7 @@ export function SessionsPage() {
             />
           </div>
 
-          <div className="relative">
+          <div className="relative w-full sm:w-[170px] sm:shrink-0">
             <select
               aria-label="Filtrar por período"
               value={period}
@@ -336,7 +336,7 @@ export function SessionsPage() {
             <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-ink-muted" />
           </div>
 
-          <div className="relative">
+          <div className="relative w-full sm:w-[170px] sm:shrink-0">
             <select
               aria-label="Filtrar por objetivo"
               value={goalFilter}
@@ -357,7 +357,7 @@ export function SessionsPage() {
             <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-ink-muted" />
           </div>
 
-          <div className="relative">
+          <div className="relative w-full sm:w-[170px] sm:shrink-0">
             <select
               aria-label="Filtrar por curso"
               value={courseFilter}
@@ -377,7 +377,7 @@ export function SessionsPage() {
             <ChevronDown className="pointer-events-none absolute top-1/2 right-3 size-3.5 -translate-y-1/2 text-ink-muted" />
           </div>
 
-          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full px-3 text-xs font-medium text-foreground transition-colors hover:bg-sand-100/70">
+          <label className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-full px-3 text-xs font-medium whitespace-nowrap text-foreground transition-colors hover:bg-sand-100/70">
             <input
               type="checkbox"
               checked={onlyReviews}
@@ -394,7 +394,7 @@ export function SessionsPage() {
             <button
               type="button"
               onClick={handleClearFilters}
-              className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full px-3 text-xs font-semibold text-ink-muted transition-colors hover:bg-sand-100 hover:text-foreground"
+              className="inline-flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-xs font-semibold whitespace-nowrap text-ink-muted transition-colors hover:bg-sand-100 hover:text-foreground"
             >
               <X className="size-3.5" />
               Limpar

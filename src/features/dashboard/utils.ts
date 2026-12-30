@@ -15,7 +15,7 @@ import type { ProgressSession, StudyGoalHistoryEntry } from '@/features/progress
 import {
   buildDayMap,
   computeStreaks,
-  getSundayWeekBounds,
+  getWeekBounds,
   resolveGoalForDate,
 } from '@/features/progress/utils/progress'
 import { formatMonthLongPt, formatMonthShortPt, formatWeekdayLongPt } from '@/lib/date'
@@ -224,7 +224,7 @@ export function computeDashboardWeeklyAndConsistency(
   todayIso: string,
 ): { weeklySummary: DashboardWeeklySummary; consistency: DashboardConsistencySummary } {
   const dayMap = buildDayMap(sessions)
-  const { weekStart, weekEnd } = getSundayWeekBounds(todayIso)
+  const { weekStart, weekEnd } = getWeekBounds(todayIso)
   const currentGoal = resolveGoalForDate(todayIso, goalHistory)
 
   let totalMinutes = 0

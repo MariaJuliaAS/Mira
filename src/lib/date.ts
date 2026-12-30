@@ -64,9 +64,8 @@ export function formatWeekdayLongPt(
     : capitalizeFirst(withoutFeira.toLowerCase())
 }
 
-export const WEEKDAYS_SHORT_UPPER_PT: readonly string[] = Array.from(
-  { length: 7 },
-  (_, i) => formatWeekdayShortPt(i, 'upper'),
+export const WEEKDAYS_SHORT_UPPER_PT: readonly string[] = [1, 2, 3, 4, 5, 6, 0].map(
+  (dayIndex) => formatWeekdayShortPt(dayIndex, 'upper'),
 )
 
 export function formatDurationMinutes(minutes: number): string {
