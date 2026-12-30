@@ -585,6 +585,8 @@ export function PlanningPage() {
           activities={filteredActivities}
           todayIso={todayIso}
           currentMinutes={currentMinutes}
+          goalTitleById={goalTitleById}
+          courseTitleById={courseTitleById}
           selectedActivityId={selectedActivity?.id ?? null}
           onSelectActivity={handleSelectActivity}
         />

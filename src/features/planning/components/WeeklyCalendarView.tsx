@@ -23,8 +23,22 @@ interface WeeklyCalendarViewProps {
   activities: Activity[]
   todayIso: string
   currentMinutes: number
+  goalTitleById: Map<string, string>
+  courseTitleById: Map<string, string>
   selectedActivityId: string | null
   onSelectActivity: (activity: Activity, anchorRect: DOMRect) => void
+}
+
+function getActivityContextLabel(
+  act: Activity,
+  courseTitleById: Map<string, string>,
+  goalTitleById: Map<string, string>,
+): string | null {
+  return (
+    (act.course_id ? courseTitleById.get(act.course_id) : undefined) ??
+    (act.goal_id ? goalTitleById.get(act.goal_id) : undefined) ??
+    null
+  )
 }
 
 const HOUR_HEIGHT = 80
@@ -36,6 +50,8 @@ export function WeeklyCalendarView({
   activities,
   todayIso,
   currentMinutes,
+  goalTitleById,
+  courseTitleById,
   selectedActivityId,
   onSelectActivity,
 }: WeeklyCalendarViewProps) {
@@ -130,11 +146,17 @@ export function WeeklyCalendarView({
                     const priorityInfo = ACTIVITY_PRIORITY_MAP[act.priority]
                     const displayStatus = getDisplayActivityStatus(act, todayIso)
                     const durationLabel = formatDurationPt(act.estimated_minutes)
+                    const contextLabel = getActivityContextLabel(
+                      act,
+                      courseTitleById,
+                      goalTitleById,
+                    )
                     const isSelected = selectedActivityId === act.id
                     return (
                       <button
                         key={act.id}
                         type="button"
+                        title={contextLabel ? `${act.title} · ${contextLabel}` : act.title}
                         onClick={(e) =>
                           onSelectActivity(act, e.currentTarget.getBoundingClientRect())
                         }
@@ -163,6 +185,11 @@ export function WeeklyCalendarView({
                             <Flag className="size-3 stroke-[2.2]" />
                           </span>
                         </div>
+                        {contextLabel && (
+                          <p className="mt-0.5 truncate text-[11px] leading-3.5 font-medium text-ink-muted">
+                            {contextLabel}
+                          </p>
+                        )}
                         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] leading-3.5 text-ink-muted">
                           {durationLabel && <span>{durationLabel}</span>}
                           {displayStatus === 'completed' && (
@@ -248,9 +275,15 @@ export function WeeklyCalendarView({
                 {dayTimed.map((act) => {
                   const startMin = parseTimeToMinutes(act.start_time) ?? gridStartMinutes
                   const durationMin = Math.max(act.estimated_minutes ?? 60, 45)
+                  const contextLabel = getActivityContextLabel(
+                    act,
+                    courseTitleById,
+                    goalTitleById,
+                  )
+                  const minHeight = contextLabel ? 58 : 54
                   const topPx = ((startMin - gridStartMinutes) / 60) * HOUR_HEIGHT + 2
-                  const heightPx = Math.max((durationMin / 60) * HOUR_HEIGHT - 4, 54)
-                  const isCompact = heightPx < 66
+                  const heightPx = Math.max((durationMin / 60) * HOUR_HEIGHT - 4, minHeight)
+                  const isCompact = heightPx < 70
                   const colorGroup =
                     ACTIVITY_COLOR_GROUP_MAP[
                       ACTIVITY_COLOR_GROUP_BY_TYPE[act.activity_type]
@@ -265,6 +298,7 @@ export function WeeklyCalendarView({
                     <button
                       key={act.id}
                       type="button"
+                      title={contextLabel ? `${act.title} · ${contextLabel}` : act.title}
                       onClick={(e) =>
                         onSelectActivity(act, e.currentTarget.getBoundingClientRect())
                       }
@@ -277,23 +311,32 @@ export function WeeklyCalendarView({
                         isSelected && 'z-20 ring-2 ring-foreground',
                       )}
                     >
-                      <div className="flex items-start justify-between gap-1">
-                        <p
-                          className={cn(
-                            'text-xs leading-[15px] font-semibold text-foreground',
-                            isCompact ? 'truncate' : 'line-clamp-2',
-                            act.status === 'cancelled' && 'line-through',
-                          )}
-                        >
-                          {act.title}
-                        </p>
-                        <span
-                          title={`Prioridade ${priorityInfo.label.toLowerCase()}`}
-                          aria-label={`Prioridade ${priorityInfo.label.toLowerCase()}`}
-                          className={cn('mt-0.5 shrink-0', priorityInfo.textClass)}
-                        >
-                          <Flag className="size-3 stroke-[2.2]" />
-                        </span>
+                      <div className="min-w-0">
+                        <div className="flex items-start justify-between gap-1">
+                          <p
+                            className={cn(
+                              'text-xs leading-[15px] font-semibold text-foreground',
+                              isCompact || (contextLabel && heightPx < 84)
+                                ? 'truncate'
+                                : 'line-clamp-2',
+                              act.status === 'cancelled' && 'line-through',
+                            )}
+                          >
+                            {act.title}
+                          </p>
+                          <span
+                            title={`Prioridade ${priorityInfo.label.toLowerCase()}`}
+                            aria-label={`Prioridade ${priorityInfo.label.toLowerCase()}`}
+                            className={cn('mt-0.5 shrink-0', priorityInfo.textClass)}
+                          >
+                            <Flag className="size-3 stroke-[2.2]" />
+                          </span>
+                        </div>
+                        {contextLabel && (
+                          <p className="mt-0.5 truncate text-[11px] leading-3.5 font-medium text-ink-muted">
+                            {contextLabel}
+                          </p>
+                        )}
                       </div>
                       <div className="flex flex-wrap items-center gap-1 text-[11px] leading-3.5 text-ink-muted">
                         <span>

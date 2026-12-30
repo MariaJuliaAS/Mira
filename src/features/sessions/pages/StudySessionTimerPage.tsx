@@ -655,6 +655,17 @@ export function StudySessionTimerPage() {
               >
                 <option value="">Sessão livre (sem atividade vinculada)</option>
                 {openActivities.map((act) => {
+                  const rawContext =
+                    (act.course_id
+                      ? lookup.coursesById.get(act.course_id)?.title
+                      : undefined) ??
+                    (act.goal_id
+                      ? lookup.goalsById.get(act.goal_id)?.title
+                      : undefined) ??
+                    null
+                  const contextTag = rawContext
+                    ? ` · ${rawContext.length > 28 ? `${rawContext.slice(0, 27).trimEnd()}…` : rawContext}`
+                    : ''
                   const dateTag =
                     act.scheduled_date < todayIso
                       ? ` · Atrasada (${formatShortDatePt(act.scheduled_date)})`
@@ -664,6 +675,7 @@ export function StudySessionTimerPage() {
                   return (
                     <option key={act.id} value={act.id}>
                       {act.title}
+                      {contextTag}
                       {dateTag}
                     </option>
                   )
