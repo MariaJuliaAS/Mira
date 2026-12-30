@@ -57,9 +57,10 @@ function formatWeekRangeLabel(weekStart: string, weekEnd: string): string {
   return `${String(sd).padStart(2, '0')} ${startMonth} – ${String(ed).padStart(2, '0')} ${endMonth}`
 }
 
-export function getSundayWeekBounds(isoDate: string): { weekStart: string; weekEnd: string } {
+export function getWeekBounds(isoDate: string): { weekStart: string; weekEnd: string } {
   const dow = parseIsoDate(isoDate).getUTCDay()
-  const weekStart = addDays(isoDate, -dow)
+  const diffToMonday = dow === 0 ? -6 : 1 - dow
+  const weekStart = addDays(isoDate, diffToMonday)
   return { weekStart, weekEnd: addDays(weekStart, 6) }
 }
 
@@ -100,8 +101,8 @@ export function computeStreaks(
     return { currentStreak: 0, bestStreak: 0, bestStreakMonthLabel: null }
   }
 
-  const { weekStart: todayWeekStart } = getSundayWeekBounds(todayIso)
-  const earliestWeekStart = getSundayWeekBounds(sessions[0].session_date).weekStart
+  const { weekStart: todayWeekStart } = getWeekBounds(todayIso)
+  const earliestWeekStart = getWeekBounds(sessions[0].session_date).weekStart
 
   let running = 0
   let best = 0
@@ -160,7 +161,7 @@ export function computeConsistencyViewModel(
   )
 
   const [todayYear, todayMonth, todayDay] = todayIso.split('-').map(Number)
-  const { weekStart: todayWeekStart } = getSundayWeekBounds(todayIso)
+  const { weekStart: todayWeekStart } = getWeekBounds(todayIso)
   const currentGoal = resolveGoalForDate(todayIso, goalHistory)
 
   let currentWeekValidDays = 0
@@ -179,9 +180,9 @@ export function computeConsistencyViewModel(
 
   let validDaysInMonth = 0
   const firstDayIso = `${monthPrefix}-01`
-  const firstDow = parseIsoDate(firstDayIso).getUTCDay()
+  const leadingEmptyCells = (parseIsoDate(firstDayIso).getUTCDay() + 6) % 7
   const calendarWeeks: CalendarWeekRow[] = []
-  let cells: (CalendarDayCell | null)[] = Array.from({ length: firstDow }, () => null)
+  let cells: (CalendarDayCell | null)[] = Array.from({ length: leadingEmptyCells }, () => null)
 
   for (let day = 1; day <= daysInMonth; day++) {
     const iso = `${monthPrefix}-${String(day).padStart(2, '0')}`
@@ -208,7 +209,7 @@ export function computeConsistencyViewModel(
     })
 
     if (cells.length === 7) {
-      const weekStart = getSundayWeekBounds(iso).weekStart
+      const weekStart = getWeekBounds(iso).weekStart
       calendarWeeks.push({ weekStart, isCurrentWeek: weekStart === todayWeekStart, cells })
       cells = []
     }
@@ -217,7 +218,7 @@ export function computeConsistencyViewModel(
   if (cells.length > 0) {
     while (cells.length < 7) cells.push(null)
     const lastDayIso = `${monthPrefix}-${String(daysInMonth).padStart(2, '0')}`
-    const weekStart = getSundayWeekBounds(lastDayIso).weekStart
+    const weekStart = getWeekBounds(lastDayIso).weekStart
     calendarWeeks.push({ weekStart, isCurrentWeek: weekStart === todayWeekStart, cells })
   }
 
@@ -298,7 +299,7 @@ export function computeHoursEvolution(
   const weeklyHoursGoal = resolveGoalForDate(todayIso, goalHistory).weekly_hours_goal
 
   if (mode === 'weeks') {
-    const { weekStart: currentWeekStart } = getSundayWeekBounds(todayIso)
+    const { weekStart: currentWeekStart } = getWeekBounds(todayIso)
     const points: HoursEvolutionPoint[] = []
     for (let i = 11; i >= 0; i--) {
       const ws = addDays(currentWeekStart, -i * 7)
@@ -357,7 +358,7 @@ export function computeReadingEvolution(
   mode: HoursEvolutionMode,
 ): ReadingEvolutionData {
   if (mode === 'weeks') {
-    const { weekStart: currentWeekStart } = getSundayWeekBounds(todayIso)
+    const { weekStart: currentWeekStart } = getWeekBounds(todayIso)
     const points: ReadingEvolutionPoint[] = []
     for (let i = 11; i >= 0; i--) {
       const ws = addDays(currentWeekStart, -i * 7)
@@ -417,7 +418,7 @@ export function computePerformanceReport(
   period: ReportPeriod,
   goalId: string | 'all',
 ): PerformanceReportViewModel {
-  const { weekStart: todayWeekStart } = getSundayWeekBounds(todayIso)
+  const { weekStart: todayWeekStart } = getWeekBounds(todayIso)
   const [start, end, prevStart, prevEnd, periodDaysLabel] =
     period === 'this_week'
       ? [
@@ -464,7 +465,7 @@ export function computePerformanceReport(
       let bLabel = formatDayMonthShort(s.session_date)
       let bTooltip = bLabel
       if (period === 'last_30_days') {
-        const { weekStart, weekEnd } = getSundayWeekBounds(s.session_date)
+        const { weekStart, weekEnd } = getWeekBounds(s.session_date)
         bKey = weekStart
         bLabel = formatDayMonthShort(weekStart)
         bTooltip = formatWeekRangeLabel(weekStart, weekEnd)
